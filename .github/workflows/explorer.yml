@@ -5,5 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pdfplumber
-      - run: python3 outils/dump_iac.py LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf LFML/AD_2_LFML_IAC_RWY13L_FNA_RNP_Z_MINIMA.pdf LFML/AD_2_LFML_IAC_RWY31L_VPT.pdf LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf
+      - run: sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
+      - run: bash outils/ocr_iac.sh LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf LFML/AD_2_LFML_IAC_RWY13L_FNA_RNP_Z_MINIMA.pdf LFML/AD_2_LFML_IAC_RWY31L_VPT.pdf
+      - uses: actions/upload-artifact@v4
+        with: {name: ocr, path: ocr/*.png}
