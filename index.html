@@ -727,7 +727,11 @@ function meteoPages(doc,c){
  doc.addPage();let y=20;
  const head=t=>{doc.setFillColor(5,7,10);doc.rect(0,0,W,16,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(t,15,11);doc.setTextColor(10,37,64);y=26};
  const line=(t,f,sz)=>{doc.setFont(f||'courier','normal');doc.setFontSize(sz||9);doc.splitTextToSize(t,W-30).forEach(l=>{if(y>282){doc.addPage();head('Météo (suite)')}doc.text(l,15,y);y+=4.2})};
- head('Météo : METAR et TAF');
+ // cartes météo, avant les TAF/METAR (jointes depuis Aeroweb)
+ [['Carte des fronts','Analyse / prévision en surface à l\'ETD'],['TEMSI EUROC','Temps significatif Europe, validité la plus proche de l\'ETD'],['TEMSI France','Temps significatif France, validité la plus proche de l\'ETD'],['WINTEM','Vents et températures en altitude, niveaux du vol']].forEach(([t,d],i)=>{
+  if(i)doc.addPage();head(t);line(d,'helvetica',10);y+=4;doc.setDrawColor(150,160,170);doc.setLineWidth(.3);doc.rect(15,y,W-30,240);
+  doc.setTextColor(120,130,140);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Carte '+t+' à joindre (Aeroweb)',W/2,y+120,{align:'center'});doc.setTextColor(10,37,64)});
+ doc.addPage();head('Météo : METAR et TAF');
  if(!meteo){line('Météo indisponible (pas de connexion ou relais météo pas encore en service). Joindre les TAF et METAR à la main.','helvetica',10);}
  else{
   line('Source : aviationweather.gov, relevé du '+meteo.genere.replace('T',' ')+'. Vérifier sur Aeroweb avant le vol.','helvetica',9);y+=3;
