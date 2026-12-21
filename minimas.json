@@ -1,6 +1,6 @@
 {
  "airac": "2026-11-26",
- "genere": "2026-12-21T16:57Z",
+ "genere": "2026-12-21T18:52Z",
  "source": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/",
  "ad": {
   "LFML": [
@@ -637,6 +637,316 @@
     ]
    }
   ],
+  "LFMP": [
+   {
+    "n": "RWY15 RNP - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 390,
+      "v": 1500
+     },
+     "B": {
+      "h": 400,
+      "v": 1500
+     },
+     "C": {
+      "h": 400,
+      "v": 1800
+     },
+     "D": {
+      "h": 400,
+      "v": 1800
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY15_RNP.pdf"
+   },
+   {
+    "n": "RWY15 RNP - LNAV",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 400,
+      "v": 1500
+     },
+     "C": {
+      "h": 1300,
+      "v": 2400
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY15_RNP.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY15 RNP - MVL",
+    "t": "C",
+    "m": {
+     "B": {
+      "h": 940,
+      "v": 1600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY15_RNP.pdf"
+   },
+   {
+    "n": "RWY15 VPT",
+    "t": "V",
+    "m": {
+     "A": {
+      "h": 470,
+      "v": 1500
+     },
+     "B": {
+      "h": 500,
+      "v": 1600
+     },
+     "C": {
+      "h": 760,
+      "v": 2400
+     },
+     "D": {
+      "h": 850,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY15_VPT.pdf",
+    "doute": [
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY33 ILS Y LOC Y - ILS",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 940,
+      "v": 1600
+     },
+     "C": {
+      "h": 200,
+      "v": 750
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Y_LOC_Y.pdf",
+    "doute": [
+     "B",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY33 ILS Y LOC Y - LOC",
+    "t": "A",
+    "m": {
+     "C": {
+      "h": 340,
+      "v": 1100
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Y_LOC_Y.pdf"
+   },
+   {
+    "n": "RWY33 ILS Y LOC Y - MVL",
+    "t": "C",
+    "m": {
+     "C": {
+      "h": 1300,
+      "v": 2400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Y_LOC_Y.pdf"
+   },
+   {
+    "n": "RWY33 ILS Z LOC Z - ILS",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 940,
+      "v": 1600
+     },
+     "C": {
+      "h": 200,
+      "v": 750
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Z_LOC_Z.pdf",
+    "doute": [
+     "B",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY33 ILS Z LOC Z - LOC",
+    "t": "A",
+    "m": {
+     "C": {
+      "h": 340,
+      "v": 1100
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Z_LOC_Z.pdf"
+   },
+   {
+    "n": "RWY33 ILS Z LOC Z - MVL",
+    "t": "C",
+    "m": {
+     "C": {
+      "h": 1300,
+      "v": 2400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_ILS_Z_LOC_Z.pdf"
+   },
+   {
+    "n": "RWY33 RNP Y - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 940,
+      "v": 1600
+     },
+     "C": {
+      "h": 390,
+      "v": 1400
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_RNP_Y.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY33 RNP Y - LNAV",
+    "t": "A",
+    "m": {
+     "C": {
+      "h": 390,
+      "v": 1400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_RNP_Y.pdf"
+   },
+   {
+    "n": "RWY33 RNP Y - MVL",
+    "t": "C",
+    "m": {
+     "C": {
+      "h": 1300,
+      "v": 2400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_RNP_Y.pdf"
+   },
+   {
+    "n": "RWY33 RNP Z - LPV",
+    "t": "B",
+    "m": {
+     "B": {
+      "h": 250,
+      "v": 800
+     },
+     "C": {
+      "h": 250,
+      "v": 800
+     },
+     "D": {
+      "h": 260,
+      "v": 800
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_RNP_Z.pdf",
+    "doute": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY33 RNP Z - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 940,
+      "v": 1600
+     },
+     "C": {
+      "h": 1300,
+      "v": 2400
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_RNP_Z.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY33 VOR - VOR",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 610,
+      "v": 1500
+     },
+     "B": {
+      "h": 940,
+      "v": 1600
+     },
+     "D": {
+      "h": 1810,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33_VOR.pdf",
+    "doute": [
+     "A",
+     "B",
+     "D"
+    ]
+   }
+  ],
   "LFMV": [
    {
     "n": "RWY35 VPT",
@@ -659,5 +969,7 @@
    }
   ]
  },
- "erreurs": []
+ "erreurs": [
+  "Cartes/LFMP/AD_2_LFMP_IAC_RWY33 ILS_ LOC.pdf : URL can't contain control characters. '/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMP/AD_2_LFMP_IAC_RWY33 ILS_ LOC.pdf' (found at least ' ')"
+ ]
 }
