@@ -657,7 +657,18 @@ function collect(){
  const text=['DOSSIER DE PRÉPARATION DU VOL',...rows.map(r=>r[0]+' : '+r[1]),'',todo].join('\n');
  return {rows,text,todo,etd,name:'Fiche_vol_'+$('dep').value+'-'+$('arr').value+'_'+y+'-'+m+'-'+d+'_'+hh+mm+'Z.pdf'};
 }
-$('f').addEventListener('submit',e=>{e.preventDefault();dossier()});
+// Le bouton ne télécharge que le dossier complet (NOTAM SOFIA et cartes Aeroweb ajoutés par Claude),
+// déposé dans le dossier « dossiers » du dépôt. Jamais de dossier incomplet.
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();const c=collect();if(!c)return;
+ const nom=c.name.replace('Fiche_vol','Dossier_vol');
+ $('msg').textContent='Recherche du dossier complet…';
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+nom,{cache:'no-cache'});
+  if(r.ok){const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);$('msg').textContent='';return}
+  $('msg').textContent='Le dossier '+nom.replace('.pdf','')+" n'est pas encore complet (NOTAM SOFIA et cartes Aeroweb). Demande-le à Claude dans le projet, puis réessaie.";
+ }catch(err){$('msg').textContent="Impossible de vérifier le dossier (pas de connexion ?). Aucun dossier incomplet n'est téléchargé."}
+});
 async function dossier(){
  const c=collect();if(!c)return;
  if(!window.jspdf){$('msg').textContent='Le module PDF se charge encore, réessayez dans un instant.';return}
