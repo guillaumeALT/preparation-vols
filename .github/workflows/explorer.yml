@@ -5,4 +5,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 outils/explorer_sia.py LFML
+      - run: pip install pdfplumber
+      - run: python3 outils/dump_iac.py LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf LFML/AD_2_LFML_IAC_RWY13L_FNA_RNP_Z_MINIMA.pdf LFML/AD_2_LFML_IAC_RWY31L_VPT.pdf LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf
