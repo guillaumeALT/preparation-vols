@@ -88,6 +88,10 @@ h4{margin:18px 0 4px}
 .mn input[type=text]{min-height:38px;padding:4px 8px;font-family:"B612 Mono",monospace;width:7em}
 .mn label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;margin-bottom:4px}
 .note{font-size:12px;color:var(--mute)}
+.note a,.sia a{color:var(--blue)}
+.sia{margin:12px 2px 0;font-size:14px;display:grid;gap:4px}
+.sia b{font-family:"B612 Mono",monospace;color:var(--mag)}
+.warn{color:var(--amber);font-weight:700}
 .schema{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .steps{margin:0 0 10px;padding-inline-start:20px;font-size:15px}
 .rules{display:grid;gap:6px}
@@ -144,6 +148,7 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
   <div class="box ar" id="bar"><label class="big"><span>Arrivée</span><input type="text" class="oaci" id="arr" maxlength="4" placeholder="····" autocomplete="off" spellcheck="false"></label></div>
  </div>
 </div>
+<div id="siainfo" class="sia" aria-live="polite"></div>
 <p class="hint">Codes OACI sur 4 lettres. Départ, arrivée, immatriculation, niveau de croisière (FL110, ou 5500 FT en altitude) et ETD sont obligatoires ; les dégagements peuvent rester vides. Avec le temps de vol, la fiche calcule l'ETA et la fenêtre du TAF d'arrivée. Votre saisie reste mémorisée dans ce navigateur.</p>
 
 <div class="act">
@@ -617,7 +622,7 @@ function load(){
 function save(){const s={regle:regle()};keys.forEach(k=>s[k]=$(k).value);try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}
 const regle=()=>document.querySelector('input[name=regle]:checked').value;
 
-oaci.forEach(k=>$(k).addEventListener('input',e=>{const t=e.target;t.value=t.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);t.classList.remove('bad');if(t.value.length===4){const n=oaci[oaci.indexOf(k)+1];}save()}));
+oaci.forEach(k=>$(k).addEventListener('input',e=>{const t=e.target;t.value=t.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);t.classList.remove('bad');if(t.value.length===4){const n=oaci[oaci.indexOf(k)+1];}save();siaInfo()}));
 $('immat').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');e.target.classList.remove('bad');save()});
 $('fl').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'');e.target.classList.remove('bad');save()});
 ['etdd','etdh','eet'].forEach(k=>$(k).addEventListener('input',()=>{$(k).classList.remove('bad');save()}));
@@ -712,6 +717,26 @@ let procs={},fs={};
 try{procs=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
 const DEF={"LFMV": [{"n": "RWY17 RNP X/Y/Z - LPV", "t": "B", "m": {"A": {"h": 340, "v": 1500}, "B": {"h": 360, "v": 1500}, "C": {"h": 370, "v": 1700}}}, {"n": "RWY17 RNP X/Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP X/Y/Z - LNAV", "t": "A", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP - Circling", "t": "C", "m": {"A": {"h": 680, "v": 1500}, "B": {"h": 680, "v": 1600}, "C": {"h": 770, "v": 2400}}}, {"n": "RWY35 VPT (après RNP 17)", "t": "V", "m": {"A": {"h": 1010, "v": 1500}, "B": {"h": 1010, "v": 1600}, "C": {"h": 1010, "v": 2400}}}], "LFML": [{"n": "RWY13L ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 230, "v": 800}, "B": {"h": 240, "v": 800}, "C": {"h": 250, "v": 800}, "D": {"h": 260, "v": 800}}}, {"n": "RWY13L LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1500}, "D": {"h": 410, "v": 1500}}}, {"n": "RWY13L RNP Z - LPV", "t": "B", "m": {"A": {"h": 300, "v": 900}, "B": {"h": 360, "v": 1200}, "C": {"h": 450, "v": 1700}, "D": {"h": 460, "v": 1700}}}, {"n": "RWY13L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13R ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 330, "v": 1500}, "B": {"h": 340, "v": 1500}, "C": {"h": 350, "v": 1600}, "D": {"h": 360, "v": 1600}}}, {"n": "RWY13R LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1900}, "D": {"h": 430, "v": 2000}}}, {"n": "RWY13R RNP Z - LPV", "t": "B", "m": {"A": {"h": 360, "v": 1500}, "B": {"h": 400, "v": 1500}, "C": {"h": 490, "v": 2300}, "D": {"h": 500, "v": 2300}}}, {"n": "RWY13R RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13 - Circling", "t": "C", "m": {"A": {"h": 1050, "v": 1500}, "B": {"h": 1240, "v": 1600}, "C": {"h": 1360, "v": 2400}, "D": {"h": 1510, "v": 3600}}}, {"n": "RWY31R ILS Z", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R LOC Z", "t": "A", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Y - LPV", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R RNP Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 550, "v": 1500}, "B": {"h": 570, "v": 1500}, "C": {"h": 580, "v": 1900}, "D": {"h": 600, "v": 2000}}}, {"n": "RWY31R RNP Y - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 5000}, "B": {"h": 1180, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R ILS/LOC - Circling", "t": "C", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1600}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 540, "v": 1500}, "B": {"h": 560, "v": 1500}, "C": {"h": 570, "v": 2600}, "D": {"h": 590, "v": 2700}}}, {"n": "RWY31L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1170, "v": 5000}, "B": {"h": 1170, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1460, "v": 5000}}}, {"n": "RWY31L VPT (après ILS)", "t": "V", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1600}, "C": {"h": 1270, "v": 2400}, "D": {"h": 1270, "v": 3600}}}]};// minimas relevés sur les cartes IAC du SIA, eAIP AIRAC 26 NOV 2026
 for(const ad in DEF){if(!procs[ad])procs[ad]=DEF[ad]}
+// minimas SIA lus par le robot GitHub (minimas.json, mis à jour à chaque cycle AIRAC)
+const SK='minimas-sia-v1';let sia={ad:{}};
+try{sia=JSON.parse(localStorage.getItem(SK))||sia}catch(e){}
+function procList(code){const mine=procs[code]||[];return mine.concat(((sia.ad||{})[code]||[]).filter(p=>!mine.some(q=>q.n===p.n)).map(p=>Object.assign({sia:true},p)))}
+function siaInfo(){
+ const el=$('siainfo');if(!el)return;
+ const seen=[];const rows=oaci.map(k=>$(k).value).filter(c=>c.length===4&&!seen.includes(c)&&seen.push(c)).map(c=>{
+  const l=(sia.ad||{})[c];
+  if(!sia.airac)return '<div><b>'+c+'</b> : minimas SIA pas encore chargés</div>';
+  if(!l||!l.length)return '<div><b>'+c+'</b> : aucune procédure aux instruments trouvée sur le site du SIA</div>';
+  const d=l.filter(p=>p.doute).length;
+  return '<div><b>'+c+'</b> : '+l.length+' procédure'+(l.length>1?'s':'')+' SIA enregistrée'+(l.length>1?'s':'')+(d?' <span class="warn">('+d+' à vérifier)</span>':'')+'</div>'});
+ el.innerHTML=rows.length?rows.join('')+'<div class="note">Minimas lus sur les cartes IAC du SIA, cycle AIRAC du '+esc(sia.airac||'—')+'. Vérifiez toujours la carte en vigueur.</div>':'';
+}
+(async()=>{
+ for(const u of ['minimas.json','https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/minimas.json']){
+  try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();if(!j||!j.ad)continue;sia=j;try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}break}catch(e){}
+ }
+ siaInfo();if(!$('acc').hidden)renderAcc();
+})();
 try{fs=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(procs))}catch(e){}};
 const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(fs))}catch(e){}};
@@ -743,7 +768,7 @@ const BL=[
 function minima(b){
  const s=fs[b.k]||{};const cat=$('cat').value,nco=$('exp').value==='NCO';
  if(b.kind==='to')return {v:num(s.tov),h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:''};
- const list=procs[b.code()]||[];const p=list[s.proc];
+ const list=procList(b.code());const p=list[s.proc];
  if(!p)return {v:null,h:null,lab:[b.maj?'Visi / RVR majoré':'Visi / RVR',b.maj?'Plafond majoré':'Plafond'],src:''};
  const m=p.m[cat];
  if(!m||m.h==null||m.v==null)return {v:null,h:null,lab:['Visi / RVR','Plafond'],src:'Pas de minimas cat. '+cat+' pour cette procédure.'};
@@ -765,13 +790,13 @@ function renderAcc(){
  BL.forEach(b=>{
   const code=b.code();const s=fs[b.k]=fs[b.k]||{};
   if(!code&&b.k!=='dep'&&b.k!=='dst'){ $(b.side).insertAdjacentHTML('beforeend','<div class="blk"><div class="bt">'+esc(b.t)+' : <span class="note">aucun terrain saisi</span></div></div>');return}
-  const M=minima(b);const list=procs[code]||[];
+  const M=minima(b);const list=procList(code);
   let mn;
   if(b.kind==='to'){
    mn='<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="tov" value="'+esc(s.tov||'')+'"></label><label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
   }else{
-   mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+' ('+TYP[p.t]+')</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
-   '<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div><div class="note">'+esc(M.src||'Minimas approche')+'</div>';
+   mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+' ('+TYP[p.t]+(p.sia?', SIA':'')+(p.doute?', à vérifier':'')+')</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
+   '<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div><div class="note">'+esc(M.src||'Minimas approche')+(M.p&&M.p.sia?' · <a href="'+esc(M.p.carte)+'" target="_blank" rel="noopener">carte SIA</a>':'')+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
   }
   const t=T&&b.time(T);
   const st=status(b);

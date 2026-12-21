@@ -79,8 +79,6 @@ def cartes_iac(r, ad):
         n = l.rsplit("/", 1)[1][:-4]
         if "_INA_" in n:
             continue  # approches initiales : pas de minimas
-        if not ("_FNA_" in n or "_VPT" in n or n.endswith("_MINIMA")):
-            continue
         if n + "_MINIMA" in noms:
             continue  # les minimas sont sur la planche dédiée
         retenus.append(l)
@@ -97,9 +95,9 @@ def ocr(pdf):
     return out
 
 
-COL = re.compile(r"LNAV\s*[-/]\s*VNAV|LPV|GLS|ILS|PAR|LNAV|LOC|VOR|NDB|TACAN|SRA|MVL|Circling|VPT", re.I)
+COL = re.compile(r"LNAV\s*[-/]\s*VNAV|LPV|GLS|ILS|PAR|LNAV|LOC|VOR|NDB|TACAN|SRA|RNP|MVL|Circling|VPT", re.I)
 TYPE = {"LPV": "B", "LNAV/VNAV": "B", "ILS": "B", "GLS": "B", "PAR": "B",
-        "LNAV": "A", "LOC": "A", "VOR": "A", "NDB": "A", "TACAN": "A", "SRA": "A",
+        "RNP": "B", "LNAV": "A", "LOC": "A", "VOR": "A", "NDB": "A", "TACAN": "A", "SRA": "A",
         "MVL": "C", "VPT": "V"}
 LIGNE = re.compile(r"^(?:\d+(?:[.,]\d)?\s*%\s*)?\W{0,3}([A-E])\s*[|\]\)}:;.,]*\s+(.*)$")
 TRIPLE = re.compile(r"(\d{2,5})\s*[\(\[{]\s*(\d{2,5})\s*[\)\]}]?[\s|\]\)}.,;:—_-]{0,6}(\d{3,4})")
@@ -156,10 +154,18 @@ def lire_minimas(texte, nom):
                 prev = [m[x]["h"] for x in CATS if x in m]
                 if prev and h < prev[-1] or h > a:
                     h = a - ecart
-            if v % 50 or v < 300 or v > 9000:
+            if v % 50 or v < 350 or v > 9000 or abs(v - h) <= 20:
+                # visibilité illisible ou cellule fusionnée avec la ligne du dessus
                 doute.append(c)
+                prev = [m[x]["v"] for x in CATS if x in m]
+                if not prev:
+                    continue
+                v = prev[-1]
             m[c] = {"h": h, "v": v}
-        procs.append({"col": cols[i], "m": m, "doute": sorted(set(doute))})
+        if len(cols) != n and cols[0] != "VPT":
+            doute = list(m)  # colonnes mal reconnues : tout est à vérifier
+        if m:
+            procs.append({"col": cols[i], "m": m, "doute": sorted(set(doute))})
     return procs
 
 
