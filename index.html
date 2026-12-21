@@ -187,7 +187,7 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
   <div class="pmrow">
    <label><span>Terrain (OACI)</span><input type="text" class="oaci" id="pmad" maxlength="4" autocomplete="off" spellcheck="false"></label>
    <label><span>Nom de la procédure</span><input type="text" id="pmn" placeholder="ILS Z RWY 11" autocomplete="off"></label>
-   <label><span>Type</span><select id="pmt"><option value="B">Type B (3D, DH)</option><option value="A">Type A (2D, MDH)</option><option value="C">Circling</option><option value="V">VPT</option></select></label>
+   <label><span>Type</span><select id="pmt"><option value="B">3D (DA/DH)</option><option value="A">2D (MDA/MDH)</option><option value="C">Circling</option><option value="V">VPT</option></select></label>
   </div>
   <div class="scroll"><table class="pmcat"><thead><tr><th>Cat.</th><th>DH / MDH (ft)</th><th>RVR / visi (m)</th></tr></thead><tbody id="pmcats"></tbody></table></div>
   <div class="act"><button type="button" class="main" id="pmadd">Enregistrer la procédure</button></div>
@@ -699,7 +699,9 @@ function draw(){
 function savePdf(doc,name){try{doc.save(name)}catch(e){window.open(doc.output('bloburl'),'_blank')}}
 // ===== Accessibilité : fiche minimas IFR =====
 const PK='procedures-v1',FK='fiche-vol-v1',CATS=['A','B','C','D','E'];
-const TYP={B:'Type B',A:'Type A',C:'Circling',V:'VPT'};
+const TYP={B:'3D (DA/DH)',A:'2D (MDA/MDH)',C:'Circling',V:'VPT'};
+// type d'approche (A ou B) : fixé par la hauteur de décision, pas par la catégorie avion
+const typeApp=(h,t)=>t==='C'||t==='V'?TYP[t]:(h<250?'type B':'type A');
 let procs={},fs={};
 try{procs=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
 const DEF={"LFMV": [{"n": "RWY17 RNP X/Y/Z - LPV", "t": "B", "m": {"A": {"h": 340, "v": 1500}, "B": {"h": 360, "v": 1500}, "C": {"h": 370, "v": 1700}}}, {"n": "RWY17 RNP X/Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP X/Y/Z - LNAV", "t": "A", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP - Circling", "t": "C", "m": {"A": {"h": 680, "v": 1500}, "B": {"h": 680, "v": 1600}, "C": {"h": 770, "v": 2400}}}, {"n": "RWY35 VPT (après RNP 17)", "t": "V", "m": {"A": {"h": 1010, "v": 1500}, "B": {"h": 1010, "v": 1600}, "C": {"h": 1010, "v": 2400}}}], "LFML": [{"n": "RWY13L ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 230, "v": 800}, "B": {"h": 240, "v": 800}, "C": {"h": 250, "v": 800}, "D": {"h": 260, "v": 800}}}, {"n": "RWY13L LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1500}, "D": {"h": 410, "v": 1500}}}, {"n": "RWY13L RNP Z - LPV", "t": "B", "m": {"A": {"h": 300, "v": 900}, "B": {"h": 360, "v": 1200}, "C": {"h": 450, "v": 1700}, "D": {"h": 460, "v": 1700}}}, {"n": "RWY13L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13R ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 330, "v": 1500}, "B": {"h": 340, "v": 1500}, "C": {"h": 350, "v": 1600}, "D": {"h": 360, "v": 1600}}}, {"n": "RWY13R LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1900}, "D": {"h": 430, "v": 2000}}}, {"n": "RWY13R RNP Z - LPV", "t": "B", "m": {"A": {"h": 360, "v": 1500}, "B": {"h": 400, "v": 1500}, "C": {"h": 490, "v": 2300}, "D": {"h": 500, "v": 2300}}}, {"n": "RWY13R RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13 - Circling", "t": "C", "m": {"A": {"h": 1050, "v": 1500}, "B": {"h": 1240, "v": 1600}, "C": {"h": 1360, "v": 2400}, "D": {"h": 1510, "v": 3600}}}, {"n": "RWY31R ILS Z", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R LOC Z", "t": "A", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Y - LPV", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R RNP Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 550, "v": 1500}, "B": {"h": 570, "v": 1500}, "C": {"h": 580, "v": 1900}, "D": {"h": 600, "v": 2000}}}, {"n": "RWY31R RNP Y - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 5000}, "B": {"h": 1180, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R ILS/LOC - Circling", "t": "C", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1600}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 540, "v": 1500}, "B": {"h": 560, "v": 1500}, "C": {"h": 570, "v": 2600}, "D": {"h": 590, "v": 2700}}}, {"n": "RWY31L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1170, "v": 5000}, "B": {"h": 1170, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1460, "v": 5000}}}, {"n": "RWY31L VPT (après ILS)", "t": "V", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1600}, "C": {"h": 1270, "v": 2400}, "D": {"h": 1270, "v": 3600}}}]};// minimas relevés sur les cartes IAC du SIA, eAIP AIRAC 26 NOV 2026
@@ -786,10 +788,11 @@ function times(){
  return {etd,adep:new Date(+etd+30*60e3),eta,aarr:eta&&new Date(+eta+45*60e3)};
 }
 function majore(m,t,nco){
- let h,v;
- if(t==='C'||t==='V'){h=m.h+400;v=m.v+1500}
- else if(m.h<250){h=m.h+200;v=m.v+800}else{h=m.h+400;v=m.v+1500}
- let floor=0;if(nco)floor=t==='B'?1500:t==='A'?3000:5000;
+ // majoration selon le type d'approche : type B si DH/MDH < 250 ft, type A sinon ; circling et VPT à part
+ let h,v,typ;
+ if(t==='C'||t==='V'){h=m.h+400;v=m.v+1500;typ=t}
+ else if(m.h<250){h=m.h+200;v=m.v+800;typ='B'}else{h=m.h+400;v=m.v+1500;typ='A'}
+ let floor=0;if(nco)floor=typ==='B'?1500:typ==='A'?3000:5000;
  return {h,v:Math.max(v,floor),floor:floor>v?floor:0};
 }
 // blocs de la fiche
@@ -807,9 +810,9 @@ function minima(b){
  if(!p)return {v:null,h:null,lab:[b.maj?'Visi / RVR majoré':'Visi / RVR',b.maj?'Plafond majoré':'Plafond'],src:''};
  const m=p.m[cat];
  if(!m||m.h==null||m.v==null)return {v:null,h:null,lab:['Visi / RVR','Plafond'],src:'Pas de minimas cat. '+cat+' pour cette procédure.'};
- if(!b.maj)return {v:m.v,h:m.h,lab:['Visi / RVR','Plafond'],src:TYP[p.t]+', publiés cat. '+cat,p};
+ if(!b.maj)return {v:m.v,h:m.h,lab:['Visi / RVR','Plafond'],src:'Approche '+typeApp(m.h,p.t)+', publiés cat. '+cat,p};
  const r=majore(m,p.t,nco);
- return {v:r.v,h:r.h,lab:['Visi / RVR majoré','Plafond majoré'],src:TYP[p.t]+' publiés '+m.h+' ft / '+m.v+' m, majorés'+(r.floor?', plancher NCO '+r.floor+' m':''),p};
+ return {v:r.v,h:r.h,lab:['Visi / RVR majoré','Plafond majoré'],src:'Approche '+typeApp(m.h,p.t)+' (H '+m.h+' ft'+(p.t==='A'||p.t==='B'?(m.h<250?' < 250':' ≥ 250'):'')+'), publiés '+m.h+' ft / '+m.v+' m, majorés '+(p.t==='C'||p.t==='V'||m.h>=250?'+400 ft / +1500 m':'+200 ft / +800 m')+(r.floor?', plancher NCO '+r.floor+' m':''),p};
 }
 function status(b){
  const s=fs[b.k]||{};if(s.notaf)return 'ko';
