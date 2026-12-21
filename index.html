@@ -152,18 +152,12 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
 <p class="hint">Codes OACI sur 4 lettres. Départ, arrivée, immatriculation, niveau de croisière (FL110, ou 5500 FT en altitude) et ETD sont obligatoires ; les dégagements peuvent rester vides. Avec le temps de vol, la fiche calcule l'ETA et la fenêtre du TAF d'arrivée. Votre saisie reste mémorisée dans ce navigateur.</p>
 
 <div class="act">
- <button type="submit" class="main">Générer le récapitulatif</button>
- <button type="button" id="pdf">Générer le PDF</button>
+ <button type="submit" class="main">Dossier de vol</button>
  <button type="button" id="accb">Accessibilité</button>
- <button type="button" id="rz">Effacer</button>
 </div>
 <div id="msg" role="status"></div>
 </form>
 
-<section id="out" aria-live="polite">
- <pre id="txt"></pre>
- <button type="button" id="cp">Copier le récapitulatif</button><span class="done" id="ok"></span>
-</section>
 <section id="acc" hidden>
  <div class="acchead"><h2>Minimas de préparation des vols IFR</h2><button type="button" id="back">Retour à la saisie</button></div>
  <p class="hint" id="accinfo"></p>
@@ -638,7 +632,7 @@ function collect(){
  if(!$('etdd').value){bad('etdd');err.push('Date ETD manquante')}
  if(!$('etdh').value){bad('etdh');err.push('Heure ETD manquante')}
  const ee=$('eet').value.trim();if(ee&&!/^\d{1,2}:\d{2}$/.test(ee)){bad('eet');err.push('Temps de vol : format 1:45')}
- if(err.length){$('msg').textContent=err.join(' · ');$('out').classList.remove('on');return null}
+ if(err.length){$('msg').textContent=err.join(' · ');return null}
  $('msg').textContent='';
  const [y,m,d]=$('etdd').value.split('-');const [hh,mm]=$('etdh').value.split(':');
  const etd=new Date(Date.UTC(+y,+m-1,+d,+hh,+mm));
@@ -663,11 +657,8 @@ function collect(){
  const text=['DOSSIER DE PRÉPARATION DU VOL',...rows.map(r=>r[0]+' : '+r[1]),'',todo].join('\n');
  return {rows,text,todo,etd,name:'Fiche_vol_'+$('dep').value+'-'+$('arr').value+'_'+y+'-'+m+'-'+d+'_'+hh+mm+'Z.pdf'};
 }
-$('f').addEventListener('submit',e=>{
- e.preventDefault();const c=collect();if(!c)return;
- $('txt').textContent=c.text;$('ok').textContent='';$('out').classList.add('on');$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
-});
-$('pdf').addEventListener('click',async()=>{
+$('f').addEventListener('submit',e=>{e.preventDefault();dossier()});
+async function dossier(){
  const c=collect();if(!c)return;
  if(!window.jspdf){$('msg').textContent='Le module PDF se charge encore, réessayez dans un instant.';return}
  const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
@@ -679,15 +670,11 @@ $('pdf').addEventListener('click',async()=>{
  yy+=8;doc.setDrawColor(22,128,61);doc.setLineWidth(.8);doc.line(15,yy,W-15,yy);yy+=8;
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Documents du dossier',15,yy);yy+=7;
  doc.setFont('helvetica','normal');doc.setFontSize(11);
- ['Vol ForeFlight Web (route acceptée à ± 2000 ft du niveau demandé)','NOTAM SOFIA sur la route','Carte des fronts','TEMSI EUROC','TEMSI France','WINTEM','TAF sur la route, TAF d\'arrivée surligné à ETA ± 1 h'].forEach(s=>{doc.rect(16,yy-3.6,4,4);doc.text(s,24,yy);yy+=8});
+ ['Vol ForeFlight Web (route acceptée à ± 2000 ft du niveau demandé)','NOTAM SOFIA sur la route (joints par Claude)','Carte des fronts','TEMSI EUROC','TEMSI France','WINTEM','TAF sur la route, TAF d\'arrivée surligné à ETA ± 1 h'].forEach(s=>{doc.rect(16,yy-3.6,4,4);doc.text(s,24,yy);yy+=8});
  yy+=6;doc.setFontSize(9);doc.setTextColor(77,106,133);doc.text('Générée le '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',15,yy);
- savePdf(doc,c.name);
-});
-$('cp').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText($('txt').textContent);$('ok').textContent='Copié'}
- catch(e){const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('ok').textContent='Texte sélectionné, faites Ctrl+C'}
-});
-$('rz').addEventListener('click',()=>{keys.forEach(k=>{if($(k).tagName==='SELECT')return;$(k).value='';$(k).classList.remove('bad')});$('ifr').checked=true;try{localStorage.removeItem(K)}catch(e){}$('msg').textContent='';$('out').classList.remove('on');load();save()});
+ meteoPages(doc,c);
+ savePdf(doc,c.name.replace('Fiche_vol','Dossier_vol'));
+}
 
 const svg=$('lines'),map=$('map');
 function draw(){
@@ -717,6 +704,50 @@ let procs={},fs={};
 try{procs=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
 const DEF={"LFMV": [{"n": "RWY17 RNP X/Y/Z - LPV", "t": "B", "m": {"A": {"h": 340, "v": 1500}, "B": {"h": 360, "v": 1500}, "C": {"h": 370, "v": 1700}}}, {"n": "RWY17 RNP X/Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP X/Y/Z - LNAV", "t": "A", "m": {"A": {"h": 420, "v": 1500}, "B": {"h": 420, "v": 1500}, "C": {"h": 430, "v": 2000}}}, {"n": "RWY17 RNP - Circling", "t": "C", "m": {"A": {"h": 680, "v": 1500}, "B": {"h": 680, "v": 1600}, "C": {"h": 770, "v": 2400}}}, {"n": "RWY35 VPT (après RNP 17)", "t": "V", "m": {"A": {"h": 1010, "v": 1500}, "B": {"h": 1010, "v": 1600}, "C": {"h": 1010, "v": 2400}}}], "LFML": [{"n": "RWY13L ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 230, "v": 800}, "B": {"h": 240, "v": 800}, "C": {"h": 250, "v": 800}, "D": {"h": 260, "v": 800}}}, {"n": "RWY13L LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1500}, "D": {"h": 410, "v": 1500}}}, {"n": "RWY13L RNP Z - LPV", "t": "B", "m": {"A": {"h": 300, "v": 900}, "B": {"h": 360, "v": 1200}, "C": {"h": 450, "v": 1700}, "D": {"h": 460, "v": 1700}}}, {"n": "RWY13L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 440, "v": 1500}, "B": {"h": 460, "v": 1500}, "C": {"h": 540, "v": 2000}, "D": {"h": 560, "v": 2100}}}, {"n": "RWY13R ILS Z (API 2,5 %)", "t": "B", "m": {"A": {"h": 330, "v": 1500}, "B": {"h": 340, "v": 1500}, "C": {"h": 350, "v": 1600}, "D": {"h": 360, "v": 1600}}}, {"n": "RWY13R LOC Z", "t": "A", "m": {"A": {"h": 410, "v": 1500}, "B": {"h": 410, "v": 1500}, "C": {"h": 410, "v": 1900}, "D": {"h": 430, "v": 2000}}}, {"n": "RWY13R RNP Z - LPV", "t": "B", "m": {"A": {"h": 360, "v": 1500}, "B": {"h": 400, "v": 1500}, "C": {"h": 490, "v": 2300}, "D": {"h": 500, "v": 2300}}}, {"n": "RWY13R RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 480, "v": 1500}, "B": {"h": 500, "v": 1500}, "C": {"h": 590, "v": 2400}, "D": {"h": 610, "v": 2400}}}, {"n": "RWY13 - Circling", "t": "C", "m": {"A": {"h": 1050, "v": 1500}, "B": {"h": 1240, "v": 1600}, "C": {"h": 1360, "v": 2400}, "D": {"h": 1510, "v": 3600}}}, {"n": "RWY31R ILS Z", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R LOC Z", "t": "A", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Y - LPV", "t": "B", "m": {"A": {"h": 300, "v": 650}, "B": {"h": 300, "v": 650}, "C": {"h": 300, "v": 650}, "D": {"h": 300, "v": 650}}}, {"n": "RWY31R RNP Y/Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 550, "v": 1500}, "B": {"h": 570, "v": 1500}, "C": {"h": 580, "v": 1900}, "D": {"h": 600, "v": 2000}}}, {"n": "RWY31R RNP Y - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1500}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1180, "v": 5000}, "B": {"h": 1180, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31R ILS/LOC - Circling", "t": "C", "m": {"A": {"h": 690, "v": 1500}, "B": {"h": 1140, "v": 1600}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1470, "v": 5000}}}, {"n": "RWY31L RNP Z - LNAV/VNAV", "t": "B", "m": {"A": {"h": 540, "v": 1500}, "B": {"h": 560, "v": 1500}, "C": {"h": 570, "v": 2600}, "D": {"h": 590, "v": 2700}}}, {"n": "RWY31L RNP Z - LNAV", "t": "A", "m": {"A": {"h": 1170, "v": 5000}, "B": {"h": 1170, "v": 5000}, "C": {"h": 1310, "v": 5000}, "D": {"h": 1460, "v": 5000}}}, {"n": "RWY31L VPT (après ILS)", "t": "V", "m": {"A": {"h": 1180, "v": 1500}, "B": {"h": 1180, "v": 1600}, "C": {"h": 1270, "v": 2400}, "D": {"h": 1270, "v": 3600}}}]};// minimas relevés sur les cartes IAC du SIA, eAIP AIRAC 26 NOV 2026
 for(const ad in DEF){if(!procs[ad])procs[ad]=DEF[ad]}
+// météo : TAF et METAR relayés par le robot GitHub (branche meteo, toutes les 30 min)
+let meteo=null;
+(async()=>{try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/meteo/meteo.json',{cache:'no-cache'});if(r.ok){meteo=await r.json();if(!$('acc').hidden)renderAcc()}}catch(e){}})();
+// pire visibilité / plafond du TAF entre t1 et t2 (TEMPO et PROB compris)
+function tafPire(code,t1,t2){
+ const T=meteo&&meteo.taf[code];if(!T)return null;
+ const a=t1/1000,b=t2/1000;const g=T.groupes.filter(x=>x.de<=b&&x.a>=a);if(!g.length)return {hors:true,T};
+ let v=Infinity,h=Infinity;g.forEach(x=>{if(x.vis!=null)v=Math.min(v,x.vis);if(x.plaf!=null)h=Math.min(h,x.plaf)});
+ return {v:v===Infinity?null:v,h,T};
+}
+function autoMeteo(b,T){
+ if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);if(!t)return;
+ const s=fs[b.k]=fs[b.k]||{};if(s.mv&&!s.auto)return;
+ const r=tafPire(code,b.point?+t:+t-3600e3,b.point?+t:+t+3600e3);
+ if(!r){s.notaf=true;s.mv='';s.mp='';s.auto=true;s.msrc='Aucun TAF publié pour '+code;return}
+ if(r.hors){s.auto=true;s.msrc='Le TAF ne couvre pas encore cette heure';return}
+ s.notaf=false;s.mv=r.v==null?'':String(r.v>=10000?9999:r.v);s.mp=r.h===Infinity?'NSC':String(r.h);s.auto=true;s.msrc='TAF '+r.T.brut.split(' ').slice(1,3).join(' ')+', valeur la plus défavorable';
+}
+function meteoPages(doc,c){
+ const W=210,ads=[['Départ',$('dep').value],['Dégagement au départ',$('altdep').value],['Arrivée',$('arr').value],['Dégagement 1 à l\'arrivée',$('alt1').value],['Dégagement 2 à l\'arrivée',$('alt2').value]].filter(x=>x[1].length===4);
+ doc.addPage();let y=20;
+ const head=t=>{doc.setFillColor(5,7,10);doc.rect(0,0,W,16,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(t,15,11);doc.setTextColor(10,37,64);y=26};
+ const line=(t,f,sz)=>{doc.setFont(f||'courier','normal');doc.setFontSize(sz||9);doc.splitTextToSize(t,W-30).forEach(l=>{if(y>282){doc.addPage();head('Météo (suite)')}doc.text(l,15,y);y+=4.2})};
+ head('Météo : METAR et TAF');
+ if(!meteo){line('Météo indisponible (pas de connexion ou relais météo pas encore en service). Joindre les TAF et METAR à la main.','helvetica',10);}
+ else{
+  line('Source : aviationweather.gov, relevé du '+meteo.genere.replace('T',' ')+'. Vérifier sur Aeroweb avant le vol.','helvetica',9);y+=3;
+  const Tm=times();
+  ads.forEach(([lab,code])=>{
+   if(y>255){doc.addPage();head('Météo (suite)')}
+   doc.setDrawColor(22,128,61);doc.setLineWidth(.5);doc.line(15,y-3,W-15,y-3);y+=2;
+   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(lab+' : '+code,15,y);y+=6;
+   line('METAR '+(meteo.metar[code]?meteo.metar[code].replace(/^METAR /,''):'non disponible'));
+   const T=meteo.taf[code];line(T?T.brut:'TAF : aucun TAF publié');
+   const b=BL.find(x=>x.code()===code);const t=b&&Tm.etd&&b.time(Tm);
+   if(T&&t){const r=tafPire(code,b.point?+t:+t-3600e3,b.point?+t:+t+3600e3);
+    const lb=b.point?'à l\'ETD '+hz(t):'entre '+win(t);
+    line(r&&!r.hors?'> Le plus défavorable '+lb+' : visi '+(r.v==null?'?':r.v>=10000?'≥ 10 km':r.v+' m')+', plafond '+(r.h===Infinity?'NSC':r.h+' ft'):'> TAF ne couvrant pas '+lb,'helvetica',9)}
+   y+=4});
+ }
+ doc.addPage();head('NOTAM');
+ line('Les NOTAM SOFIA ne peuvent pas être récupérés par l\'appli (connexion à ton compte SOFIA requise). Claude les extrait et les joint au dossier.','helvetica',10);y+=4;
+ ads.forEach(([lab,code])=>line('[ ] '+lab+' : '+code,'helvetica',11));line('[ ] FIR traversées et route','helvetica',11);
+}
 // minimas SIA lus par le robot GitHub (minimas.json, mis à jour à chaque cycle AIRAC)
 const SK='minimas-sia-v1';let sia={ad:{}};
 try{sia=JSON.parse(localStorage.getItem(SK))||sia}catch(e){}
@@ -788,7 +819,7 @@ function renderAcc(){
  $('accinfo').textContent=$('dep').value+' → '+$('arr').value+' · catégorie '+$('cat').value+' · '+$('exp').value+(T.etd?' · ETD '+hz(T.etd):'')+(T.eta?' · ETA '+hz(T.eta):' · renseignez le temps de vol pour calculer l\'ETA');
  ['fdep','farr'].forEach(id=>$(id).innerHTML='');
  BL.forEach(b=>{
-  const code=b.code();const s=fs[b.k]=fs[b.k]||{};
+  autoMeteo(b,T);const code=b.code();const s=fs[b.k]=fs[b.k]||{};
   if(!code&&b.k!=='dep'&&b.k!=='dst'){ $(b.side).insertAdjacentHTML('beforeend','<div class="blk"><div class="bt">'+esc(b.t)+' : <span class="note">aucun terrain saisi</span></div></div>');return}
   const M=minima(b);const list=procList(code);
   let mn;
@@ -805,19 +836,19 @@ function renderAcc(){
    '<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="mv" value="'+esc(s.mv||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
    '<label>Plafond (ft)<input type="text" data-k="'+b.k+'" data-f="mp" placeholder="NSC" value="'+esc(s.mp||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
    '<label class="chk"><input type="checkbox" data-k="'+b.k+'" data-f="notaf"'+(s.notaf?' checked':'')+'>Pas de TAF</label>'+
-   '<div class="win">'+esc(b.when)+(t?(b.point?' : '+hz(t):' : '+win(t)):'')+'</div></div></div></div>');
+   (s.auto&&s.msrc?'<div class="win">Rempli automatiquement : '+esc(s.msrc)+'</div>':'')+'<div class="win">'+esc(b.when)+(t?(b.point?' : '+hz(t):' : '+win(t)):'')+'</div></div></div></div>');
  });
  saveF();
 }
-const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;saveF();
+const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='mv'||f==='mp'||f==='notaf')fs[k].auto=false;saveF();
  if(f==='proc'||f==='notaf')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b)}};
 $('acc').addEventListener('input',accUpd);$('acc').addEventListener('change',accUpd);
 $('accb').addEventListener('click',()=>{
  const err=[];if($('dep').value.length!==4)err.push('départ');if($('arr').value.length!==4)err.push('arrivée');
  if(err.length){$('msg').textContent='Saisissez d\'abord le '+err.join(' et l\'')+' (code OACI).';return}
- $('msg').textContent='';$('f').hidden=true;$('out').hidden=true;$('acc').hidden=false;$('pmad').value=$('arr').value;renderAcc();renderPm();scrollTo(0,0);
+ $('msg').textContent='';$('f').hidden=true;$('acc').hidden=false;$('pmad').value=$('arr').value;renderAcc();renderPm();scrollTo(0,0);
 });
-$('back').addEventListener('click',()=>{$('acc').hidden=true;$('f').hidden=false;$('out').hidden=false;scrollTo(0,0)});
+$('back').addEventListener('click',()=>{$('acc').hidden=true;$('f').hidden=false;scrollTo(0,0)});
 
 // gestion des procédures
 $('pmcats').innerHTML=CATS.map(c=>'<tr><td>'+c+'</td><td><input type="text" inputmode="numeric" id="pmh'+c+'"></td><td><input type="text" inputmode="numeric" id="pmv'+c+'"></td></tr>').join('');

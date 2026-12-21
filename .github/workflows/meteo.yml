@@ -1,0 +1,25 @@
+name: Météo
+# Toutes les 30 minutes : TAF et METAR des terrains français dans meteo.json,
+# publié sur la branche « meteo » (un seul commit, remplacé à chaque fois).
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: meteo
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/meteo.py
+      - name: Publier sur la branche meteo
+        run: |
+          mkdir /tmp/m && mv meteo.json /tmp/m/ && cd /tmp/m
+          git init -q -b meteo
+          git config user.name "robot-meteo"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meteo.json && git commit -q -m "Météo $(date -u +%H%MZ)"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" meteo
