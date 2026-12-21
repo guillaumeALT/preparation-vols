@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f4f8fb,#0a1a2b);--card:light-dark(#ffffff,#10263d);--ink:light-dark(#0a2540,#e6f0f8);--mute:light-dark(#4d6a85,#9db5ca);
---blue:light-dark(#0b4f8a,#6fb3ec);--mag:light-dark(#b0186b,#ff6fb5);--line:light-dark(#c9d8e6,#264563);--err:light-dark(#c0261d,#ff8a80);--ok:light-dark(#0b7a4b,#5fd6a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#000000;--card:#0d0f12;--ink:#e8edf2;--mute:#8b96a3;
+--blue:#3fa9f5;--mag:#ff4fd8;--line:#262c33;--err:#ff5a4f;--ok:#2fe08a;--amber:#ffb020}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "B612",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--blue);color:light-dark(#fff,#04121f);padding:22px 20px 18px}
+header{background:#05070a;color:var(--ink);padding:22px 20px 18px;border-bottom:1px solid var(--line)}
+header h1{color:#fff;letter-spacing:.02em}
 header div,main{max-width:1100px;margin:0 auto}
 h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:700}
 header p{margin:0;opacity:.9}
@@ -25,17 +25,17 @@ legend,label>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4
 .seg{display:inline-flex;border:2px solid var(--blue);border-radius:10px;overflow:hidden}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{min-width:84px;min-height:44px;display:grid;place-items:center;font-weight:700;cursor:pointer;color:var(--blue);padding:0 14px}
-.seg input:checked+label{background:var(--blue);color:light-dark(#fff,#04121f)}
+.seg input:checked+label{background:var(--blue);color:#000}
 .seg input:focus-visible+label{outline:3px solid var(--mag);outline-offset:-3px}
-input[type=text],input[type=date],input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
+input[type=text],input[type=date],input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:#000;border:2px solid #3a434d;border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
 input:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 .oaci{font-family:"B612 Mono",monospace;font-size:22px!important;letter-spacing:.12em;text-transform:uppercase;text-align:center;font-weight:700}
 #fl{font-family:"B612 Mono",monospace;text-transform:uppercase;font-weight:700;letter-spacing:.06em;width:150px}
-select{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:6px 10px}
+select{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:#000;border:2px solid #3a434d;border-radius:6px;min-height:44px;padding:6px 10px}
 #immat{font-family:"B612 Mono",monospace;text-transform:uppercase;font-weight:700;letter-spacing:.06em;width:170px}
 input.bad{border-color:var(--err)}
 .map{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;
-background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+background-image:linear-gradient(#14181d 1px,transparent 1px),linear-gradient(90deg,#14181d 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"ad . aa" ". . ." "dp . ar";row-gap:56px;column-gap:20px}
 .box{background:var(--card);padding:8px;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
@@ -57,7 +57,7 @@ button.main{background:var(--mag);border-color:var(--mag);color:#fff}
 #out{display:none;margin-top:8px}
 #out.on{display:block}
 pre{background:var(--card);border:2px solid var(--blue);border-radius:10px;padding:16px;font:15px/1.55 "B612 Mono",monospace;white-space:pre-wrap;margin:0 0 12px}
-#cp{background:var(--blue);color:light-dark(#fff,#04121f)}
+#cp{background:var(--blue);color:#000}
 .done{color:var(--ok);font-weight:700;margin-inline-start:10px}
 [hidden]{display:none!important}
 .acchead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -102,7 +102,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .pmcat input{width:8em;min-height:38px}
 .pi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 .pi button{min-height:36px;padding:0 12px;font-size:14px}
-textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:8px}
+textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);background:#000;border:2px solid var(--line);border-radius:8px;padding:8px}
 @media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}.le{justify-self:center}}
 @media(max-width:640px){
  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ad aa" "dp ar";row-gap:40px;column-gap:14px}
@@ -775,7 +775,7 @@ function renderAcc(){
   }
   const t=T&&b.time(T);
   const st=status(b);
-  const head=b.k==='dep'?esc(b.t)+' : <span class="code">'+esc(code||'—')+'</span><label><span>SID prévu</span><input type="text" data-k="dep" data-f="sid" value="'+esc(s.sid||'')+'" style="width:9em;min-height:38px"></label>':esc(b.t)+' : <span class="code">'+esc(code||'—')+'</span>';
+  const head=esc(b.t)+' : <span class="code">'+esc(code||'—')+'</span>';
   $(b.side).insertAdjacentHTML('beforeend','<div class="blk"><div class="bt">'+head+'</div><div class="cmp"><div class="mn">'+mn+'</div><div class="le">≤</div><div class="mt '+st+'" id="mt-'+b.k+'">'+
    '<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="mv" value="'+esc(s.mv||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
    '<label>Plafond (ft)<input type="text" data-k="'+b.k+'" data-f="mp" placeholder="NSC" value="'+esc(s.mp||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
@@ -832,7 +832,7 @@ $('accpdf').addEventListener('click',()=>{
   c.bl.forEach(b=>{
    const code=b.code(),s=fs[b.k]||{},M=minima(b),st=status(b),t=T&&b.time(T);
    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(10,37,64);
-   doc.text(b.t.toUpperCase()+' : '+(code||'—')+(b.k==='dep'&&s.sid?'     SID prévu : '+s.sid:''),c.x,y+4);
+   doc.text(b.t.toUpperCase()+' : '+(code||'—'),c.x,y+4);
    const proc=b.kind==='app'&&M.p?M.p.n:'';
    if(proc){doc.setFont('helvetica','normal');doc.text('Procédure : '+proc,c.x,y+8.5)}
    const by=y+(proc?11:7);
