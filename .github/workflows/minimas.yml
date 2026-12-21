@@ -29,7 +29,7 @@ jobs:
         lot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
+      - run: (sudo apt-get update -qq || true) && sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
       - run: python3 outils/sia_minimas.py ${{ inputs.terrains }}
         env:
           FORCER: ${{ inputs.forcer && '1' || '' }}
