@@ -1,0 +1,36 @@
+name: Minimas SIA
+# Met à jour minimas.json à partir des cartes IAC du SIA.
+# Tourne chaque jeudi (les cycles AIRAC commencent un jeudi) et ne refait le
+# travail que si un nouveau cycle est publié. Lancement manuel possible.
+on:
+  schedule:
+    - cron: "0 6 * * 4"
+  workflow_dispatch:
+    inputs:
+      terrains:
+        description: "Codes OACI séparés par des espaces (vide = tous les terrains)"
+        required: false
+        default: ""
+      forcer:
+        description: "Refaire même si le cycle est déjà traité"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: minimas
+jobs:
+  minimas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
+      - run: python3 outils/sia_minimas.py ${{ inputs.terrains }}
+        env:
+          FORCER: ${{ inputs.forcer && '1' || '' }}
+      - name: Enregistrer minimas.json
+        run: |
+          git config user.name "robot-minimas"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add minimas.json
+          git diff --cached --quiet || (git commit -m "Minimas SIA mis à jour" && git pull --rebase -q && git push)
