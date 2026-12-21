@@ -72,6 +72,8 @@ def cartes_iac(r, ad):
     h = get(r + f"FR-AD-2.{ad}-fr-FR.html").decode("utf-8", "replace")
     liens = sorted(set(re.findall(rf'href="(Cartes/{ad}/AD_2_{ad}_IAC_[^"]+\.pdf)"', h)))
     noms = {l.rsplit("/", 1)[1][:-4] for l in liens}
+    if os.environ.get("DEBUG"):
+        print(ad, "toutes les IAC :", [l.rsplit("/", 1)[1] for l in liens], flush=True)
     retenus = []
     for l in liens:
         n = l.rsplit("/", 1)[1][:-4]
@@ -180,7 +182,10 @@ def traiter(args):
         return ad, [], [f"{ad} : page AD 2 illisible ({e})"]
     for c in cartes:
         try:
-            for p in lire_minimas(ocr(get(r + c)), c):
+            texte = ocr(get(r + c))
+            if os.environ.get("DEBUG"):
+                print("=" * 10, c, "\n" + "\n".join(texte.splitlines()[-60:]), flush=True)
+            for p in lire_minimas(texte, c):
                 if p["col"] == "?" and "_VPT" not in c:
                     err.append(f"{c} : colonne non identifiée")
                 t = TYPE.get(p["col"], "V" if "_VPT" in c else "A")

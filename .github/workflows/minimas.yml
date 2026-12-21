@@ -28,6 +28,7 @@ jobs:
       - run: python3 outils/sia_minimas.py ${{ inputs.terrains }}
         env:
           FORCER: ${{ inputs.forcer && '1' || '' }}
+          DEBUG: ${{ inputs.terrains && "1" || "" }}
       - name: Enregistrer minimas.json
         run: |
           git config user.name "robot-minimas"
