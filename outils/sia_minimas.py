@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -196,7 +197,7 @@ def traiter(args):
         return ad, [], [f"{ad} : page AD 2 illisible ({e})"]
     for c in cartes:
         try:
-            texte = ocr(get(r + c), bas=not c.endswith("_MINIMA.pdf"))
+            texte = ocr(get(r + urllib.parse.quote(c)), bas=not c.endswith("_MINIMA.pdf"))
             if os.environ.get("DEBUG"):
                 print("=" * 10, c, "\n" + "\n".join(texte.splitlines()[-60:]), flush=True)
             for p in lire_minimas(texte, c):
@@ -231,8 +232,6 @@ def main():
             if res:
                 ad[code] = res
             erreurs += err
-    if sys.argv[1:]:  # mise à jour partielle : on garde les autres terrains
-        ad = {**ancien.get("ad", {}), **ad}
     out = {"airac": cycle.isoformat(), "genere": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
            "source": r, "ad": dict(sorted(ad.items())), "erreurs": erreurs}
     json.dump(out, open(SORTIE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -244,6 +243,7 @@ def main():
 def fusion(parties):
     """Assemble les lots en un seul minimas.json."""
     ad, erreurs, base = {}, [], None
+    ancien = json.load(open("minimas.json", encoding="utf-8")) if os.path.exists("minimas.json") else {}
     for f in parties:
         d = json.load(open(f, encoding="utf-8"))
         base = base or d
@@ -252,6 +252,8 @@ def fusion(parties):
     if not base:
         print("Aucun lot à fusionner")
         return
+    if ancien.get("airac") == base["airac"]:  # même cycle : on garde les terrains non retraités
+        ad = {**ancien.get("ad", {}), **ad}
     out = {**base, "ad": dict(sorted(ad.items())), "erreurs": erreurs}
     json.dump(out, open(SORTIE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(ad)} terrains, {sum(len(v) for v in ad.values())} procédures, {len(erreurs)} erreurs")
