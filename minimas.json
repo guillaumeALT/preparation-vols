@@ -1,0 +1,663 @@
+{
+ "airac": "2026-11-26",
+ "genere": "2026-12-21T16:53Z",
+ "source": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/",
+ "ad": {
+  "LFML": [
+   {
+    "n": "RWY13L ILS Z LOC Z - LOC",
+    "t": "A",
+    "m": {
+     "C": {
+      "h": 250,
+      "v": 247
+     },
+     "D": {
+      "h": 260,
+      "v": 260
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13L_FNA_ILS_Z_LOC_Z.pdf",
+    "doute": [
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY13L ILS Z LOC Z - MVL",
+    "t": "C",
+    "m": {
+     "C": {
+      "h": 200,
+      "v": 750
+     },
+     "D": {
+      "h": 200,
+      "v": 750
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13L_FNA_ILS_Z_LOC_Z.pdf"
+   },
+   {
+    "n": "RWY13L RNP Z - LPV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 210,
+      "v": 750
+     },
+     "B": {
+      "h": 250,
+      "v": 800
+     },
+     "C": {
+      "h": 350,
+      "v": 1200
+     },
+     "D": {
+      "h": 360,
+      "v": 1200
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13L_FNA_RNP_Z_MINIMA.pdf"
+   },
+   {
+    "n": "RWY13L RNP Z - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 320,
+      "v": 1000
+     },
+     "B": {
+      "h": 330,
+      "v": 1100
+     },
+     "C": {
+      "h": 370,
+      "v": 1300
+     },
+     "D": {
+      "h": 400,
+      "v": 1400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13L_FNA_RNP_Z_MINIMA.pdf"
+   },
+   {
+    "n": "RWY13R ILS Z LOC Z - LOC",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 330,
+      "v": 1500
+     },
+     "B": {
+      "h": 340,
+      "v": 1500
+     },
+     "C": {
+      "h": 350,
+      "v": 1600
+     },
+     "D": {
+      "h": 360,
+      "v": 1600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13R_FNA_ILS_Z_LOC_Z.pdf"
+   },
+   {
+    "n": "RWY13R ILS Z LOC Z - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 250,
+      "v": 1300
+     },
+     "B": {
+      "h": 260,
+      "v": 1300
+     },
+     "C": {
+      "h": 270,
+      "v": 1300
+     },
+     "D": {
+      "h": 280,
+      "v": 1300
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13R_FNA_ILS_Z_LOC_Z.pdf",
+    "doute": [
+     "B"
+    ]
+   },
+   {
+    "n": "RWY13R RNP Z - LPV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 270,
+      "v": 1300
+     },
+     "B": {
+      "h": 290,
+      "v": 1400
+     },
+     "C": {
+      "h": 390,
+      "v": 1800
+     },
+     "D": {
+      "h": 400,
+      "v": 1800
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13R_FNA_RNP_Z_MINIMA.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY13R RNP Z - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 370,
+      "v": 1500
+     },
+     "B": {
+      "h": 380,
+      "v": 1500
+     },
+     "C": {
+      "h": 420,
+      "v": 1900
+     },
+     "D": {
+      "h": 450,
+      "v": 2100
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY13R_FNA_RNP_Z_MINIMA.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY31L RNP X AR - LOC",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 430,
+      "v": 1500
+     },
+     "B": {
+      "h": 440,
+      "v": 1500
+     },
+     "C": {
+      "h": 450,
+      "v": 2100
+     },
+     "D": {
+      "h": 460,
+      "v": 2100
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31L_FNA_RNP_X_AR.pdf"
+   },
+   {
+    "n": "RWY31L RNP Z - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 540,
+      "v": 1500
+     },
+     "B": {
+      "h": 560,
+      "v": 1500
+     },
+     "C": {
+      "h": 570,
+      "v": 2600
+     },
+     "D": {
+      "h": 590,
+      "v": 2700
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31L_FNA_RNP_Z.pdf"
+   },
+   {
+    "n": "RWY31L RNP Z - LNAV",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 1170,
+      "v": 1170
+     },
+     "B": {
+      "h": 1170,
+      "v": 5000
+     },
+     "C": {
+      "h": 1310,
+      "v": 1301
+     },
+     "D": {
+      "h": 1460,
+      "v": 1457
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31L_FNA_RNP_Z.pdf",
+    "doute": [
+     "A",
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY31L RNP Z - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 1170,
+      "v": 1170
+     },
+     "B": {
+      "h": 1170,
+      "v": 5000
+     },
+     "C": {
+      "h": 1310,
+      "v": 1301
+     },
+     "D": {
+      "h": 1460,
+      "v": 1457
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31L_FNA_RNP_Z.pdf",
+    "doute": [
+     "A",
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY31L VPT",
+    "t": "V",
+    "m": {
+     "A": {
+      "h": 1180,
+      "v": 1500
+     },
+     "B": {
+      "h": 1180,
+      "v": 1600
+     },
+     "C": {
+      "h": 1270,
+      "v": 2400
+     },
+     "D": {
+      "h": 1270,
+      "v": 3600
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31L_VPT.pdf"
+   },
+   {
+    "n": "RWY31R ILS Z LOC Z - ILS",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 300,
+      "v": 650
+     },
+     "B": {
+      "h": 300,
+      "v": 650
+     },
+     "C": {
+      "h": 300,
+      "v": 650
+     },
+     "D": {
+      "h": 300,
+      "v": 650
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf"
+   },
+   {
+    "n": "RWY31R ILS Z LOC Z - LOC",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 690,
+      "v": 1500
+     },
+     "B": {
+      "h": 1140,
+      "v": 1500
+     },
+     "C": {
+      "h": 1310,
+      "v": 5000
+     },
+     "D": {
+      "h": 1470,
+      "v": 5000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf",
+    "doute": [
+     "C"
+    ]
+   },
+   {
+    "n": "RWY31R ILS Z LOC Z - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 690,
+      "v": 1500
+     },
+     "B": {
+      "h": 1140,
+      "v": 1600
+     },
+     "C": {
+      "h": 1310,
+      "v": 5000
+     },
+     "D": {
+      "h": 1470,
+      "v": 5000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_ILS_Z_LOC_Z.pdf",
+    "doute": [
+     "B",
+     "C"
+    ]
+   },
+   {
+    "n": "RWY31R RNP X AR - LOC",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 350,
+      "v": 900
+     },
+     "B": {
+      "h": 350,
+      "v": 900
+     },
+     "C": {
+      "h": 350,
+      "v": 900
+     },
+     "D": {
+      "h": 360,
+      "v": 900
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_X_AR.pdf"
+   },
+   {
+    "n": "RWY31R RNP Y - LPV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 300,
+      "v": 650
+     },
+     "B": {
+      "h": 300,
+      "v": 650
+     },
+     "C": {
+      "h": 300,
+      "v": 650
+     },
+     "D": {
+      "h": 300,
+      "v": 650
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf"
+   },
+   {
+    "n": "RWY31R RNP Y - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 550,
+      "v": 1500
+     },
+     "B": {
+      "h": 570,
+      "v": 1500
+     },
+     "C": {
+      "h": 580,
+      "v": 1900
+     },
+     "D": {
+      "h": 600,
+      "v": 2000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf"
+   },
+   {
+    "n": "RWY31R RNP Y - LNAV",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 1180,
+      "v": 1500
+     },
+     "B": {
+      "h": 1180,
+      "v": 1500
+     },
+     "C": {
+      "h": 1310,
+      "v": 5000
+     },
+     "D": {
+      "h": 1470,
+      "v": 5000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf",
+    "doute": [
+     "D"
+    ]
+   },
+   {
+    "n": "RWY31R RNP Y - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 1180,
+      "v": 1500
+     },
+     "B": {
+      "h": 1180,
+      "v": 1600
+     },
+     "C": {
+      "h": 1310,
+      "v": 5000
+     },
+     "D": {
+      "h": 1470,
+      "v": 5000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Y.pdf",
+    "doute": [
+     "D"
+    ]
+   },
+   {
+    "n": "RWY31R RNP Z - LNAV/VNAV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 550,
+      "v": 1500
+     },
+     "B": {
+      "h": 570,
+      "v": 1500
+     },
+     "C": {
+      "h": 580,
+      "v": 1900
+     },
+     "D": {
+      "h": 600,
+      "v": 2000
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Z.pdf"
+   },
+   {
+    "n": "RWY31R RNP Z - LNAV",
+    "t": "A",
+    "m": {
+     "A": {
+      "h": 1180,
+      "v": 1179
+     },
+     "B": {
+      "h": 1180,
+      "v": 5000
+     },
+     "C": {
+      "h": 1310,
+      "v": 1310
+     },
+     "D": {
+      "h": 1470,
+      "v": 1466
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Z.pdf",
+    "doute": [
+     "A",
+     "C",
+     "D"
+    ]
+   },
+   {
+    "n": "RWY31R RNP Z - MVL",
+    "t": "C",
+    "m": {
+     "A": {
+      "h": 1180,
+      "v": 1179
+     },
+     "B": {
+      "h": 1180,
+      "v": 5000
+     },
+     "C": {
+      "h": 1310,
+      "v": 1310
+     },
+     "D": {
+      "h": 1470,
+      "v": 1466
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFML/AD_2_LFML_IAC_RWY31R_FNA_RNP_Z.pdf",
+    "doute": [
+     "A",
+     "C",
+     "D"
+    ]
+   }
+  ],
+  "LFMN": [
+   {
+    "n": "RWY04L RNP Z - LPV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 200,
+      "v": 1200
+     },
+     "C": {
+      "h": 220,
+      "v": 1200
+     },
+     "D": {
+      "h": 230,
+      "v": 1200
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMN/AD_2_LFMN_IAC_RWY04L_RNP_Z_MINIMA.pdf",
+    "doute": [
+     "A"
+    ]
+   },
+   {
+    "n": "RWY04R RNP Z - LPV",
+    "t": "B",
+    "m": {
+     "A": {
+      "h": 210,
+      "v": 1200
+     },
+     "B": {
+      "h": 260,
+      "v": 260
+     },
+     "C": {
+      "h": 230,
+      "v": 1200
+     },
+     "D": {
+      "h": 240,
+      "v": 1200
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMN/AD_2_LFMN_IAC_RWY04R_RNP_Z_MINIMA.pdf",
+    "doute": [
+     "B"
+    ]
+   }
+  ],
+  "LFMV": [
+   {
+    "n": "RWY35 VPT",
+    "t": "V",
+    "m": {
+     "A": {
+      "h": 1010,
+      "v": 1500
+     },
+     "B": {
+      "h": 1010,
+      "v": 1600
+     },
+     "C": {
+      "h": 1010,
+      "v": 2400
+     }
+    },
+    "carte": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFMV/AD_2_LFMV_IAC_RWY35_VPT.pdf"
+   }
+  ]
+ },
+ "erreurs": []
+}
