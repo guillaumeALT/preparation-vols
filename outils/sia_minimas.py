@@ -85,11 +85,19 @@ def cartes_iac(r, ad):
     return retenus
 
 
-def ocr(pdf):
+def ocr(pdf, bas=True):
+    """OCR à 300 dpi ; pour une carte IAC, seule la moitié basse (tableau des minimas) est lue."""
     with tempfile.TemporaryDirectory() as t:
         p = os.path.join(t, "c.pdf")
         open(p, "wb").write(pdf)
-        subprocess.run(["pdftoppm", "-r", "400", "-png", "-singlefile", p, os.path.join(t, "c")], check=True)
+        cmd = ["pdftoppm", "-r", "300", "-png", "-singlefile"]
+        if bas:
+            info = subprocess.run(["pdfinfo", p], capture_output=True, text=True).stdout
+            m = re.search(r"Page size:\s*([\d.]+) x ([\d.]+)", info)
+            if m:
+                w, h = (float(x) * 300 / 72 for x in m.groups())
+                cmd += ["-x", "0", "-y", str(int(h * 0.5)), "-W", str(int(w) + 1), "-H", str(int(h * 0.5) + 1)]
+        subprocess.run(cmd + [p, os.path.join(t, "c")], check=True)
         out = subprocess.run(["tesseract", os.path.join(t, "c.png"), "-", "--psm", "4"],
                              capture_output=True, text=True, check=True).stdout
     return out
@@ -188,7 +196,7 @@ def traiter(args):
         return ad, [], [f"{ad} : page AD 2 illisible ({e})"]
     for c in cartes:
         try:
-            texte = ocr(get(r + c))
+            texte = ocr(get(r + c), bas=not c.endswith("_MINIMA.pdf"))
             if os.environ.get("DEBUG"):
                 print("=" * 10, c, "\n" + "\n".join(texte.splitlines()[-60:]), flush=True)
             for p in lire_minimas(texte, c):
@@ -208,9 +216,12 @@ def traiter(args):
 def main():
     cycle, r = racine_eaip()
     ancien = {}
-    if os.path.exists(SORTIE):
-        ancien = json.load(open(SORTIE, encoding="utf-8"))
+    if os.path.exists("minimas.json"):
+        ancien = json.load(open("minimas.json", encoding="utf-8"))
     terrains = sys.argv[1:] or liste_terrains(r)
+    if os.environ.get("SHARD"):  # découpage en lots traités en parallèle : "i/n"
+        i, n = map(int, os.environ["SHARD"].split("/"))
+        terrains = terrains[i::n]
     if ancien.get("airac") == cycle.isoformat() and not sys.argv[1:] and not os.environ.get("FORCER"):
         print("Cycle", cycle, "déjà traité, rien à faire")
         return
@@ -230,5 +241,24 @@ def main():
         print("ERREUR", e)
 
 
+def fusion(parties):
+    """Assemble les lots en un seul minimas.json."""
+    ad, erreurs, base = {}, [], None
+    for f in parties:
+        d = json.load(open(f, encoding="utf-8"))
+        base = base or d
+        ad.update(d["ad"])
+        erreurs += d["erreurs"]
+    if not base:
+        print("Aucun lot à fusionner")
+        return
+    out = {**base, "ad": dict(sorted(ad.items())), "erreurs": erreurs}
+    json.dump(out, open(SORTIE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{len(ad)} terrains, {sum(len(v) for v in ad.values())} procédures, {len(erreurs)} erreurs")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--fusion"]:
+        fusion(sys.argv[2:])
+    else:
+        main()
