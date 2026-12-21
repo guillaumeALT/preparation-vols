@@ -1,0 +1,8 @@
+name: Explorer SIA
+on: workflow_dispatch
+jobs:
+  explorer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/explorer_sia.py LFML
