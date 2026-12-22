@@ -165,18 +165,6 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
   <div class="col"><h3>Au départ</h3><div id="fdep"></div></div>
   <div class="col"><h3>À l'arrivée</h3><div id="farr"></div></div>
  </div>
- <div class="schema">
-  <h3>Nombre de dégagements à destination</h3>
-  <ol class="steps"><li>Vérifier les minima au décollage.</li><li>Vérifier les minima à l'atterrissage (plafonds).</li><li>Choisir un dégagement T/O à 30 min vitesse croisière (1 h OEI en bimoteur).</li><li>En fonction de la météo à destination, choisir le nombre de dégagements.</li><li>Vérifier les MPV aux différents dégagements.</li></ol>
-  <div class="rules">
-   <div><span>Aérodrome isolé</span><b>Pas de dégagement à destination</b></div>
-   <div><span>Aérodrome 2 pistes distinctes, bonne météo*</span><b>Pas de dégagement à destination</b></div>
-   <div><span>Aérodrome 1 piste accessible météo</span><b>1 dégagement à destination</b></div>
-   <div><span>Aérodrome pas accessible météo</span><b>2 dégagements à destination</b></div>
-   <div><span>Aérodrome pas de météo</span><b>2 dégagements à destination</b></div>
-  </div>
-  <p class="hint">* Part NCO : visi mini 5000 m, plafond ≥ MDH/DH + 1000 ft. Part CAT : visi mini 5000 m, plafond ≥ 2000 ft ou circling + 500 ft, le plus grand des deux.</p>
- </div>
  <div class="act"><button type="button" class="main" id="accpdf">Générer la fiche en PDF</button></div>
  <div id="accmsg" role="status" class="msg"></div>
 
@@ -728,11 +716,15 @@ function tafPire(code,t1,t2){
  return {v:v===Infinity?null:v,h,T};
 }
 function autoMeteo(b,T){
- if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);if(!t)return;
- const s=fs[b.k]=fs[b.k]||{};if(s.mv&&!s.auto)return;
+ if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);
+ if(!t){const s=fs[b.k]=fs[b.k]||{};if(!s.manuel){s.auto=true;s.msrc='Renseignez le temps de vol pour calculer l\'ETA'}return}
+ const s=fs[b.k]=fs[b.k]||{};
+ // une saisie à la main n'est gardée que pour le même terrain et la même heure
+ const cle=code+'@'+(+t);if(s.cle!==cle){s.cle=cle;s.manuel=false}
+ if(s.manuel)return;
  const r=tafPire(code,b.point?+t:+t-3600e3,b.point?+t:+t+3600e3);
  if(!r){s.notaf=true;s.mv='';s.mp='';s.auto=true;s.msrc='Aucun TAF publié pour '+code;return}
- if(r.hors){s.auto=true;s.msrc='Le TAF ne couvre pas encore cette heure';return}
+ if(r.hors){s.auto=true;s.notaf=false;s.mv='';s.mp='';s.msrc='Le TAF en vigueur ne couvre pas cette heure';return}
  s.notaf=false;s.mv=r.v==null?'':String(r.v>=10000?9999:r.v);s.mp=r.h===Infinity?'NSC':String(r.h);s.auto=true;s.msrc='TAF '+r.T.brut.split(' ').slice(1,3).join(' ')+', valeur la plus défavorable';
 }
 function meteoPages(doc,c){
@@ -858,7 +850,7 @@ function renderAcc(){
  });
  saveF();
 }
-const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='mv'||f==='mp'||f==='notaf')fs[k].auto=false;saveF();
+const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='mv'||f==='mp'||f==='notaf'){fs[k].auto=false;fs[k].manuel=true}saveF();
  if(f==='proc'||f==='notaf')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b)}};
 $('acc').addEventListener('input',accUpd);$('acc').addEventListener('change',accUpd);
 $('accb').addEventListener('click',()=>{
@@ -922,14 +914,8 @@ $('accpdf').addEventListener('click',()=>{
    y=by+20;
   });
  });
- let y=150;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(10,37,64);doc.text('Nombre de dégagements à destination',10,y);y+=5;
- doc.setFont('helvetica','normal');doc.setFontSize(8.5);
- const steps=['1 Vérifier les minima au décollage.','2 Vérifier les minima à l\'atterrissage (plafonds).','3 Choisir un dégt T/O à 30 min vitesse croisière (1 h OEI en bimoteur).','4 En fonction de la MTO à dest, choisir le nombre de dégts.','5 Vérifier les MPV aux différents dégagements.'];
- const rules=[['Aérodrome isolé','Pas de dgmt à destination'],['Aérodrome 2 pistes distinctes bonne météo*','Pas de dgmt à destination'],['Aérodrome 1 piste accessible météo','1 dgmt à destination'],['Aérodrome pas accessible météo','2 dgmt à destination'],['Aérodrome pas de météo','2 dgmt à destination']];
- steps.forEach((s,i)=>doc.text(s,10,y+i*5));rules.forEach((r,i)=>{doc.text(r[0],120,y+i*5);doc.text(r[1],200,y+i*5)});
- y+=28;doc.setFontSize(7.5);doc.setTextColor(77,106,133);
- doc.text('* Part NCO : visi mini 5000 m, plafond >= MDH/DH + 1000 ft.   Part CAT : visi mini 5000 m, plafond >= 2000 ft ou circling + 500 ft, le plus grand des 2.',10,y);
- doc.text('Cadre vert : minimas respectés. Cadre rouge : minimas non respectés ou pas de TAF.',10,y+4.5);
+ const y=152;doc.setFontSize(7.5);doc.setTextColor(77,106,133);
+ doc.text('Cadre vert : minimas respectés. Cadre rouge : minimas non respectés ou pas de TAF.',10,y);
  const [yy,mm,dd]=($('etdd').value||'----').split('-');
  savePdf(doc,'Accessibilite_'+$('dep').value+'-'+$('arr').value+'_'+yy+'-'+mm+'-'+dd+'.pdf');
 });
