@@ -223,6 +223,9 @@ def main():
     if os.environ.get("SHARD"):  # découpage en lots traités en parallèle : "i/n"
         i, n = map(int, os.environ["SHARD"].split("/"))
         terrains = terrains[i::n]
+    if os.environ.get("SOUS_LOT"):  # redécoupage d'un lot trop long : "j/m"
+        j, m = map(int, os.environ["SOUS_LOT"].split("/"))
+        terrains = terrains[j::m]
     if ancien.get("airac") == cycle.isoformat() and not sys.argv[1:] and not os.environ.get("FORCER"):
         print("Cycle", cycle, "déjà traité, rien à faire")
         return

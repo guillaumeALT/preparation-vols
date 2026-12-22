@@ -16,13 +16,17 @@ on:
         description: "Refaire même si le cycle est déjà traité"
         type: boolean
         default: false
+      lot_seul:
+        description: "Ne refaire qu'un lot (0 à 11), redécoupé en 12 sous-lots"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency: minimas
 jobs:
   lot:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -34,7 +38,8 @@ jobs:
         env:
           FORCER: ${{ inputs.forcer && '1' || '' }}
           DEBUG: ${{ inputs.terrains && '1' || '' }}
-          SHARD: ${{ matrix.lot }}/12
+          SHARD: ${{ inputs.lot_seul != '' && format('{0}/12', inputs.lot_seul) || format('{0}/12', matrix.lot) }}
+          SOUS_LOT: ${{ inputs.lot_seul != '' && format('{0}/12', matrix.lot) || '' }}
           SORTIE: lot.json
       - uses: actions/upload-artifact@v4
         with:
