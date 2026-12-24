@@ -89,6 +89,10 @@ h4{margin:18px 0 4px}
 .mn label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;margin-bottom:4px}
 .note{font-size:12px;color:var(--mute)}
 .note a,.sia a{color:var(--blue)}
+.wx{margin-top:8px;font:12.5px/1.45 "B612 Mono",monospace;color:var(--ink);background:#000;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wx span{color:var(--mute)}
+.wx.ok{border:2px solid var(--ok)}.wx.ko{border:2px solid var(--err)}.wx.warn{border:2px solid var(--amber)}
+.wx b{font-family:inherit}
 .sia{margin:12px 2px 0;font-size:14px;display:grid;gap:4px}
 .sia b{font-family:"B612 Mono",monospace;color:var(--mag)}
 .warn{color:var(--amber);font-weight:700}
@@ -715,6 +719,42 @@ function tafPire(code,t1,t2){
  let v=Infinity,h=Infinity;g.forEach(x=>{if(x.vis!=null)v=Math.min(v,x.vis);if(x.plaf!=null)h=Math.min(h,x.plaf)});
  return {v:v===Infinity?null:v,h,T};
 }
+// découpe le TAF brut en groupes datés et ne garde que ceux utiles entre t1 et t2
+function tafExtrait(code,t1,t2){
+ const T=meteo&&meteo.taf[code];if(!T)return null;
+ const e=new Date(T.emis||Date.now());
+ const dt=(d,h,mi)=>{let y=e.getUTCFullYear(),m=e.getUTCMonth();if(+d<e.getUTCDate()-15){m++}return Date.UTC(y,m,+d,+h,+(mi||0))};
+ const tok=T.brut.trim().split(/\s+/);let i=0;const head=[];
+ while(i<tok.length&&!/^\d{4}\/\d{4}$/.test(tok[i]))head.push(tok[i++]);
+ if(i>=tok.length)return {head:T.brut,lignes:[]};
+ const v=tok[i].match(/^(\d\d)(\d\d)\/(\d\d)(\d\d)$/);const deb=dt(v[1],v[2]),fin=dt(v[3],v[4]);head.push(tok[i++]);
+ const seg=[{type:'BASE',txt:[],de:deb,a:fin}];
+ for(;i<tok.length;i++){const w=tok[i];let m;
+  if((m=w.match(/^FM(\d\d)(\d\d)(\d\d)$/))){seg.push({type:'FM',txt:[w],de:dt(m[1],m[2],m[3]),a:fin});continue}
+  if(/^(BECMG|TEMPO)$/.test(w)&&!(seg[seg.length-1].type.startsWith('PROB')&&seg[seg.length-1].txt.length===1)){seg.push({type:w,txt:[w]});continue}
+  if(/^PROB\d\d$/.test(w)){seg.push({type:w,txt:[w]});continue}
+  const g=seg[seg.length-1];g.txt.push(w);
+  if(g.de==null&&(m=w.match(/^(\d\d)(\d\d)\/(\d\d)(\d\d)$/))){g.de=dt(m[1],m[2]);g.a=dt(m[3],m[4])}
+ }
+ // fin de validité des conditions de base et des FM : jusqu'au FM suivant
+ const fms=seg.filter(g=>g.type==='BASE'||g.type==='FM');fms.forEach((g,k)=>{if(fms[k+1])g.a=fms[k+1].de});
+ const inter=g=>g.de!=null&&g.de<=t2&&g.a>=t1;
+ const lastBec=seg.filter(g=>g.type==='BECMG'&&g.a<t1&&!seg.some(f=>f.type==='FM'&&f.de>g.a&&f.de<=t1)).pop();
+ const keep=seg.filter(g=>inter(g)||g===lastBec);
+ return {head:head.join(' '),lignes:keep.map(g=>g.type==='BASE'?g.txt.join(' '):g.txt.join(' '))};
+}
+function wxBox(code,b,t){
+ if(!meteo||!code||code.length!==4||!b||b.kind!=='app')return '';
+ if(!t)return '<div class="wx"><span>TAF : renseignez le temps de vol pour cibler ETA ± 1 h</span></div>';
+ const x=tafExtrait(code,+t-3600e3,+t+3600e3);
+ if(!x)return '<div class="wx ko"><span>TAF '+esc(code)+' : aucun TAF publié</span>\n<b style="color:var(--err)">Pas de TAF : terrain non utilisable en l\'état</b></div>';
+ // cadre vert si les minimas sont respectés sur toute la fenêtre, rouge sinon ; orange si minimas lus douteux
+ const st=status(b),M=minima(b),cat=$('cat').value;
+ const dt=M.p&&M.p.doute&&M.p.doute.includes(cat);
+ const cls=st==='ko'?'ko':st==='ok'?(dt?'warn':'ok'):'';
+ const verdict=st==='ko'?'<b style="color:var(--err)">Minimas non respectés</b>':st==='ok'?(dt?'<b style="color:var(--amber)">Respectés, mais minimas lus à vérifier sur la carte</b>':'<b style="color:var(--ok)">Minimas respectés</b>'):'<span>'+((fs[b.k]||{}).proc!==''&&(fs[b.k]||{}).proc!=null?'Pas de minimas pour la catégorie '+cat+' sur cette procédure':'Choisis la procédure pour comparer aux minimas')+'</span>';
+ return '<div class="wx '+cls+'" id="wx-'+b.k+'"><span>'+esc(x.head)+' · extrait '+esc(win(t))+'</span>\n'+(x.lignes.length?esc(x.lignes.join('\n')):'<span>le TAF ne couvre pas cette fenêtre</span>')+'\n'+verdict+'</div>';
+}
 function autoMeteo(b,T){
  if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);
  if(!t){const s=fs[b.k]=fs[b.k]||{};if(!s.manuel){s.auto=true;s.msrc='Renseignez le temps de vol pour calculer l\'ETA'}return}
@@ -846,12 +886,12 @@ function renderAcc(){
    '<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="mv" value="'+esc(s.mv||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
    '<label>Plafond (ft)<input type="text" data-k="'+b.k+'" data-f="mp" placeholder="NSC" value="'+esc(s.mp||'')+'"'+(s.notaf?' disabled':'')+'></label>'+
    '<label class="chk"><input type="checkbox" data-k="'+b.k+'" data-f="notaf"'+(s.notaf?' checked':'')+'>Pas de TAF</label>'+
-   (s.auto&&s.msrc?'<div class="win">Rempli automatiquement : '+esc(s.msrc)+'</div>':'')+'<div class="win">'+esc(b.when)+(t?(b.point?' : '+hz(t):' : '+win(t)):'')+'</div></div></div></div>');
+   (s.auto&&s.msrc?'<div class="win">Rempli automatiquement : '+esc(s.msrc)+'</div>':'')+'<div class="win">'+esc(b.when)+(t?(b.point?' : '+hz(t):' : '+win(t)):'')+'</div></div></div>'+wxBox(code,b,t)+'</div>');
  });
  saveF();
 }
 const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='mv'||f==='mp'||f==='notaf'){fs[k].auto=false;fs[k].manuel=true}saveF();
- if(f==='proc'||f==='notaf')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b)}};
+ if(f==='proc'||f==='notaf')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b);const w=$('wx-'+k);if(w){const T=times();w.outerHTML=wxBox(b.code(),b,T&&T.etd&&b.time(T))}}};
 $('acc').addEventListener('input',accUpd);$('acc').addEventListener('change',accUpd);
 $('accb').addEventListener('click',()=>{
  const err=[];if($('dep').value.length!==4)err.push('départ');if($('arr').value.length!==4)err.push('arrivée');
