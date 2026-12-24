@@ -94,6 +94,7 @@ h4{margin:18px 0 4px}
 .wx span{color:var(--mute)}
 .wx.ok{border:2px solid var(--ok)}.wx.ko{border:2px solid var(--err)}.wx.warn{border:2px solid var(--amber)}
 .wx b{font-family:inherit}
+.wx mark{background:#5c4f00;color:#fff3b0;border-radius:3px;padding:0 3px}
 .sia{margin:12px 2px 0;font-size:14px;display:grid;gap:4px}
 .sia b{font-family:"B612 Mono",monospace;color:var(--mag)}
 .warn{color:var(--amber);font-weight:700}
@@ -160,6 +161,7 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
  <button type="button" id="valider" class="main">Valider</button>
  <button type="submit" id="dosb" class="rouge">Dossier de vol</button>
  <button type="button" id="accb" class="rouge">Accessibilité</button>
+ <button type="button" id="reset" title="Efface la saisie et annule la demande en cours">Reset</button>
 </div>
 <div id="msg" role="status"></div>
 <div id="ghcfg" class="sia" hidden>
@@ -664,7 +666,8 @@ async function etat(){
  const n=nomVol();if(!n)return;
  let e={};try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+n+'.json',{cache:'no-cache'});if(r.ok)e=await r.json()}catch(x){}
  $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
- if(e.etape&&!(e.dossier&&e.accessibilite))$('msg').textContent='Claude travaille sur le dossier : '+e.etape;
+ if(e.etape==='abandonné')$('msg').textContent='Demande abandonnée (Reset). Clique sur Valider pour la relancer.';
+ else if(e.etape&&!(e.dossier&&e.accessibilite))$('msg').textContent='Claude travaille sur le dossier : '+e.etape;
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
 }
 // Valider : dépose la demande comme ticket GitHub (« [dossier] … »). Claude vérifie les tickets
@@ -687,6 +690,29 @@ $('valider').addEventListener('click',async()=>{
   $('msg').textContent='Demande enregistrée. Claude la traite dans l\'heure (PC allumé, Chrome connecté) ; les boutons passeront au vert.';
  }catch(e){$('msg').textContent='Envoi impossible ('+e.message+'). Réessaie dans un instant.';return}
  etat();if(!suivi)suivi=setInterval(etat,60000);
+});
+// Reset : efface la saisie et annule la demande en cours (ticket fermé : Claude s'arrête dès qu'il le voit)
+let rstT=null;
+$('reset').addEventListener('click',async()=>{
+ const bt=$('reset');
+ if(!rstT){bt.textContent='Confirmer le reset';rstT=setTimeout(()=>{rstT=null;bt.textContent='Reset'},4000);return}
+ clearTimeout(rstT);rstT=null;bt.textContent='Reset';
+ if(suivi){clearInterval(suivi);suivi=null}
+ const d0=$('etdd').value,h0=$('etdh').value;
+ const nom=$('dep').value.length===4&&$('arr').value.length===4&&d0&&h0?'Dossier_vol_'+$('dep').value+'-'+$('arr').value+'_'+d0+'_'+h0.replace(':','')+'Z':null;
+ const cle=localStorage.getItem(GK);let info='';
+ if(nom&&cle){$('msg').textContent='Annulation de la demande en cours…';
+  const H={'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'};
+  try{const l=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues?state=open&creator=guillaumeALT&per_page=100',{headers:H}).then(x=>x.ok?x.json():[]);
+   for(const i of l.filter(i=>i.title==='[dossier] '+nom)){
+    await fetch(i.url+'/comments',{method:'POST',headers:H,body:JSON.stringify({body:'Abandon demandé depuis l\'appli (bouton Reset) : dossier à ne pas terminer.'})});
+    const r=await fetch(i.url,{method:'PATCH',headers:H,body:JSON.stringify({state:'closed',state_reason:'not_planned'})});
+    if(!r.ok)throw new Error(r.status);info=' La demande '+$('dep').value+' → '+$('arr').value+' est annulée.'}
+  }catch(e){info=' Attention : la demande en cours n\'a pas pu être annulée ('+e.message+').'}}
+ ['dep','arr','altdep','alt1','alt2','eet','fl'].forEach(k=>{$(k).value='';$(k).classList.remove('bad')});
+ const d=new Date(Date.now()+3600e3);$('etdd').value=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());$('etdh').value=pad(d.getUTCHours())+':00';
+ save();fs={};saveF();$('dosb').className='rouge';$('accb').className='rouge';$('acc').hidden=true;$('f').hidden=false;siaInfo();try{draw()}catch(e){}
+ $('msg').textContent='Vol remis à zéro : saisis le suivant.'+info;$('dep').focus();
 });
 $('ghsave').addEventListener('click',()=>{const v=$('ghkey').value.trim();if(!v)return;localStorage.setItem(GK,v);$('ghkey').value='';$('ghcfg').hidden=true;$('msg').textContent='Clé enregistrée dans ce navigateur. Clique sur Valider.'});
 const pret=()=>$('dep').value.length===4&&$('arr').value.length===4&&$('etdd').value&&$('etdh').value&&$('immat').value.length>=3&&$('fl').value;
@@ -769,7 +795,7 @@ function tafExtrait(code,t1,t2){
  const dt=(d,h,mi)=>{let y=e.getUTCFullYear(),m=e.getUTCMonth();if(+d<e.getUTCDate()-15){m++}return Date.UTC(y,m,+d,+h,+(mi||0))};
  const tok=T.brut.trim().split(/\s+/);let i=0;const head=[];
  while(i<tok.length&&!/^\d{4}\/\d{4}$/.test(tok[i]))head.push(tok[i++]);
- if(i>=tok.length)return {head:T.brut,lignes:[]};
+ if(i>=tok.length)return {head:T.brut,lignes:[],segs:[]};
  const v=tok[i].match(/^(\d\d)(\d\d)\/(\d\d)(\d\d)$/);const deb=dt(v[1],v[2]),fin=dt(v[3],v[4]);head.push(tok[i++]);
  const seg=[{type:'BASE',txt:[],de:deb,a:fin}];
  for(;i<tok.length;i++){const w=tok[i];let m;
@@ -784,10 +810,20 @@ function tafExtrait(code,t1,t2){
  const inter=g=>g.de!=null&&g.de<=t2&&g.a>=t1;
  const lastBec=seg.filter(g=>g.type==='BECMG'&&g.a<t1&&!seg.some(f=>f.type==='FM'&&f.de>g.a&&f.de<=t1)).pop();
  const keep=seg.filter(g=>inter(g)||g===lastBec);
- return {head:head.join(' '),lignes:keep.map(g=>g.type==='BASE'?g.txt.join(' '):g.txt.join(' '))};
+ return {head:head.join(' '),lignes:keep.map(g=>g.txt.join(' ')),segs:seg.map(g=>({txt:g.txt.join(' '),in:keep.includes(g)}))};
+}
+function tafFen(code,t1,t2){
+ const x=tafExtrait(code,t1,t2);if(!x)return null;const k=x.segs.filter(g=>g.in);if(!k.length)return {hors:true};
+ let v=Infinity,h=Infinity,vu=false;
+ k.forEach(g=>g.txt.split(' ').forEach(w=>{let m;
+  if(w==='CAVOK'){v=Math.min(v,10000);vu=true}
+  else if(/^\d{4}$/.test(w)){v=Math.min(v,+w===9999?10000:+w);vu=true}
+  else if((m=w.match(/^(BKN|OVC|VV)(\d{3})/)))h=Math.min(h,+m[2]*100);
+  else if(/^VV\/\/\//.test(w))h=0}));
+ return {v:vu?v:null,h,src:meteo.taf[code].brut.split(' ').slice(1,3).join(' ')};
 }
 function wxBox(code,b,t){
- if(!meteo||!code||code.length!==4||!b||b.kind!=='app')return '';
+ if(!meteo||!code||code.length!==4||!b)return '';
  if(!t)return '<div class="wx"><span>TAF : renseignez le temps de vol pour cibler ETA ± 1 h</span></div>';
  const x=tafExtrait(code,+t-3600e3,+t+3600e3);
  if(!x)return '<div class="wx ko"><span>TAF '+esc(code)+' : aucun TAF publié</span>\n<b style="color:var(--err)">Pas de TAF : terrain non utilisable en l\'état</b></div>';
@@ -795,8 +831,9 @@ function wxBox(code,b,t){
  const st=status(b),M=minima(b),cat=$('cat').value;
  const dt=M.p&&M.p.doute&&M.p.doute.includes(cat);
  const cls=st==='ko'?'ko':st==='ok'?(dt?'warn':'ok'):'';
- const verdict=st==='ko'?'<b style="color:var(--err)">Minimas non respectés</b>':st==='ok'?(dt?'<b style="color:var(--amber)">Respectés, mais minimas lus à vérifier sur la carte</b>':'<b style="color:var(--ok)">Minimas respectés</b>'):'<span>'+((fs[b.k]||{}).proc!==''&&(fs[b.k]||{}).proc!=null?'Pas de minimas pour la catégorie '+cat+' sur cette procédure':'Choisis la procédure pour comparer aux minimas')+'</span>';
- return '<div class="wx '+cls+'" id="wx-'+b.k+'"><span>'+esc(x.head)+' · extrait '+esc(win(t))+'</span>\n'+(x.lignes.length?esc(x.lignes.join('\n')):'<span>le TAF ne couvre pas cette fenêtre</span>')+'\n'+verdict+'</div>';
+ const verdict=st==='ko'?'<b style="color:var(--err)">Minimas non respectés</b>':st==='ok'?(dt?'<b style="color:var(--amber)">Respectés, mais minimas lus à vérifier sur la carte</b>':'<b style="color:var(--ok)">Minimas respectés</b>'):'<span>'+(b.kind==='to'?'Renseigne les minimas décollage pour comparer':(fs[b.k]||{}).proc!==''&&(fs[b.k]||{}).proc!=null?'Pas de minimas pour la catégorie '+cat+' sur cette procédure':'Choisis la procédure pour comparer aux minimas')+'</span>';
+ const corps=x.segs.map(g=>g.in?'<mark>'+esc(g.txt)+'</mark>':esc(g.txt)).join('\n');
+ return '<div class="wx '+cls+'" id="wx-'+b.k+'"><span>'+esc(x.head)+' · surligné : '+esc(win(t))+'</span>\n'+corps+(x.lignes.length?'':'\n<span>le TAF ne couvre pas cette fenêtre</span>')+'\n'+verdict+'</div>';
 }
 function autoMeteo(b,T){
  if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);
@@ -805,10 +842,10 @@ function autoMeteo(b,T){
  // une saisie à la main n'est gardée que pour le même terrain et la même heure
  const cle=code+'@'+(+t);if(s.cle!==cle){s.cle=cle;s.manuel=false}
  if(s.manuel)return;
- const r=tafPire(code,b.point?+t:+t-3600e3,b.point?+t:+t+3600e3);
+ const r=tafFen(code,+t-3600e3,+t+3600e3);
  if(!r){s.notaf=true;s.mv='';s.mp='';s.auto=true;s.msrc='Aucun TAF publié pour '+code;return}
  if(r.hors){s.auto=true;s.notaf=false;s.mv='';s.mp='';s.msrc='Le TAF en vigueur ne couvre pas cette heure';return}
- s.notaf=false;s.mv=r.v==null?'':String(r.v>=10000?9999:r.v);s.mp=r.h===Infinity?'NSC':String(r.h);s.auto=true;s.msrc='TAF '+r.T.brut.split(' ').slice(1,3).join(' ')+', valeur la plus défavorable';
+ s.notaf=false;s.mv=r.v==null?'':String(r.v>=10000?9999:r.v);s.mp=r.h===Infinity?'NSC':String(r.h);s.auto=true;s.msrc='TAF '+r.src+', valeur la plus défavorable des parties surlignées';
 }
 function meteoPages(doc,c){
  const W=210,ads=[['Départ',$('dep').value],['Dégagement au départ',$('altdep').value],['Arrivée',$('arr').value],['Dégagement 1 à l\'arrivée',$('alt1').value],['Dégagement 2 à l\'arrivée',$('alt2').value]].filter(x=>x[1].length===4);
@@ -883,11 +920,11 @@ function majore(m,t,nco){
 }
 // blocs de la fiche
 const BL=[
- {k:'dep',side:'fdep',t:'Aérodrome de départ',code:()=>$('dep').value,kind:'to',when:'MTO à l\'ETD',time:T=>T.etd,point:true},
- {k:'adep',side:'fdep',t:'Aérodrome dgmt départ',code:()=>$('altdep').value,kind:'app',maj:false,when:'MTO à l\'ETA ± 1 h (ETD + 30 min)',time:T=>T.adep},
+ {k:'dep',side:'fdep',t:'Aérodrome de départ',code:()=>$('dep').value,kind:'to',when:'MTO à l\'ETD ± 1 h',time:T=>T.etd},
+ {k:'adep',side:'fdep',t:'Aérodrome dgmt départ',code:()=>$('altdep').value,kind:'app',maj:false,when:'MTO à ETD + 30 min ± 1 h',time:T=>T.adep},
  {k:'dst',side:'farr',t:'APP prévue A/D de dest',code:()=>$('arr').value,kind:'app',maj:false,when:'MTO à l\'ETA ± 1 h',time:T=>T.eta},
- {k:'a1',side:'farr',t:'APP prévue A/D de dgmt 1',code:()=>$('alt1').value,kind:'app',maj:true,when:'MTO à l\'ETA ± 1 h (ETA + 45 min)',time:T=>T.aarr},
- {k:'a2',side:'farr',t:'APP prévue A/D de dgmt 2',code:()=>$('alt2').value,kind:'app',maj:true,when:'MTO à l\'ETA ± 1 h (ETA + 45 min)',time:T=>T.aarr},
+ {k:'a1',side:'farr',t:'APP prévue A/D de dgmt 1',code:()=>$('alt1').value,kind:'app',maj:true,when:'MTO à ETA + 45 min ± 1 h',time:T=>T.aarr},
+ {k:'a2',side:'farr',t:'APP prévue A/D de dgmt 2',code:()=>$('alt2').value,kind:'app',maj:true,when:'MTO à ETA + 45 min ± 1 h',time:T=>T.aarr},
 ];
 function minima(b){
  const s=fs[b.k]||{};const cat=$('cat').value,nco=$('exp').value==='NCO';
