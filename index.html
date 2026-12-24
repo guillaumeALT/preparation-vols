@@ -679,6 +679,8 @@ $('valider').addEventListener('click',async()=>{
  const corps={vol:nom,dep:$('dep').value,arr:$('arr').value,etd:$('etdd').value+'T'+$('etdh').value+'Z',eet:$('eet').value,regle:regle(),immat:$('immat').value,fl:$('fl').value,cat:$('cat').value,exp:$('exp').value,altdep:$('altdep').value,alt1:$('alt1').value,alt2:$('alt2').value};
  $('msg').textContent='Envoi de la demande…';
  try{
+  const deja=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues?state=open&creator=guillaumeALT&per_page=100',{headers:{'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'}}).then(x=>x.ok?x.json():[]).catch(()=>[]);
+  if(deja.some(i=>i.title==='[dossier] '+nom)){$('msg').textContent='Demande déjà envoyée pour ce vol : Claude la traite, inutile de revalider.';etat();if(!suivi)suivi=setInterval(etat,60000);return}
   const r=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues',{method:'POST',headers:{'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'},body:JSON.stringify({title:'[dossier] '+nom,body:demandeTxt()+'\n\n```json\n'+JSON.stringify(corps,null,1)+'\n```'})});
   if(r.status===401||r.status===403){$('ghcfg').hidden=false;$('msg').textContent='Clé GitHub refusée : vérifie-la (droits Issues en écriture sur preparation-vols).';return}
   if(!r.ok)throw new Error(r.status);
