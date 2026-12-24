@@ -27,7 +27,7 @@ legend,label>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4
 .seg label{min-width:84px;min-height:44px;display:grid;place-items:center;font-weight:700;cursor:pointer;color:var(--blue);padding:0 14px}
 .seg input:checked+label{background:var(--blue);color:#000}
 .seg input:focus-visible+label{outline:3px solid var(--mag);outline-offset:-3px}
-input[type=text],input[type=date],input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:#000;border:2px solid #3a434d;border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
+input[type=text],input[type=password],input[type=date],input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:#000;border:2px solid #3a434d;border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
 input:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 .oaci{font-family:"B612 Mono",monospace;font-size:22px!important;letter-spacing:.12em;text-transform:uppercase;text-align:center;font-weight:700}
 #fl{font-family:"B612 Mono",monospace;text-transform:uppercase;font-weight:700;letter-spacing:.06em;width:150px}
@@ -162,6 +162,11 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
  <button type="button" id="accb" class="rouge">Accessibilité</button>
 </div>
 <div id="msg" role="status"></div>
+<div id="ghcfg" class="sia" hidden>
+ <div><b>Clé GitHub</b> (une seule fois, gardée dans ce navigateur uniquement)</div>
+ <div class="note">Sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › Fine-grained token</a> : dépôt <b>preparation-vols</b> seulement, permission <b>Issues : Read and write</b>, puis colle la clé ici.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="ghkey" autocomplete="off" spellcheck="false" style="max-width:420px" placeholder="github_pat_…"><button type="button" id="ghsave">Enregistrer</button></div>
+</div>
 </form>
 
 <section id="acc" hidden>
@@ -653,7 +658,6 @@ function collect(){
 }
 // Valider : prépare la demande pour Claude (copiée), ouvre le projet, puis surveille l'état du dossier.
 // Claude dépose dossiers/<nom>.json ({"dossier":true,"accessibilite":true}) quand il a fini.
-const PROJET='https://claude.ai/code/project/chan_01M74QGNBuoxjjJisbtVQKUc';
 let suivi=null;
 function nomVol(){const c=collect();return c?c.name.replace('Fiche_vol','Dossier_vol').replace('.pdf',''):null}
 async function etat(){
@@ -662,15 +666,26 @@ async function etat(){
  $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
 }
+// Valider : dépose la demande comme ticket GitHub (« [dossier] … »). Claude vérifie les tickets
+// chaque heure, fait le dossier, puis dépose dossiers/<nom>.json : les boutons passent au vert.
+// La clé GitHub (droits « Issues » sur ce seul dépôt) reste dans ce navigateur, jamais dans la page.
+const GK='github-cle-v1';
+function demandeTxt(){const v=k=>$(k).value||'aucun';return 'Vol '+$('dep').value+' → '+$('arr').value+', ETD '+$('etdd').value+' '+$('etdh').value+' UTC'+($('eet').value?' (temps de vol '+$('eet').value+')':'')+', '+regle()+', '+$('immat').value+', '+$('fl').value+', catégorie '+$('cat').value+', '+$('exp').value+'. Dégagement au départ : '+v('altdep')+'. Dégagements à l\'arrivée : '+v('alt1')+', '+v('alt2')+'.'}
 $('valider').addEventListener('click',async()=>{
  const c=collect();if(!c)return;
- const v=k=>$(k).value||'aucun';
- const txt='Prépare le dossier de vol '+$('dep').value+' → '+$('arr').value+', ETD '+$('etdd').value+' '+$('etdh').value+' UTC'+($('eet').value?' (temps de vol '+$('eet').value+')':'')+', '+regle()+', '+$('immat').value+', '+$('fl').value+', catégorie '+$('cat').value+', '+$('exp').value+'. Dégagement au départ : '+v('altdep')+'. Dégagements à l\'arrivée : '+v('alt1')+', '+v('alt2')+'. NOTAM SOFIA, cartes fronts/TEMSI/WINTEM Aeroweb, vol ForeFlight, puis dépose le dossier ('+nomVol()+').';
- try{await navigator.clipboard.writeText(txt);$('msg').textContent='Demande copiée : colle-la dans le projet Claude qui vient de s\'ouvrir. Les boutons passeront au vert quand Claude aura fini.'}
- catch(e){$('msg').textContent='Copie impossible : envoie ceci à Claude dans le projet : '+txt}
- window.open(PROJET,'_blank','noopener');
+ const cle=localStorage.getItem(GK);if(!cle){$('ghcfg').hidden=false;$('msg').textContent='Enregistre d\'abord ta clé GitHub (une seule fois).';return}
+ const nom=nomVol();
+ const corps={vol:nom,dep:$('dep').value,arr:$('arr').value,etd:$('etdd').value+'T'+$('etdh').value+'Z',eet:$('eet').value,regle:regle(),immat:$('immat').value,fl:$('fl').value,cat:$('cat').value,exp:$('exp').value,altdep:$('altdep').value,alt1:$('alt1').value,alt2:$('alt2').value};
+ $('msg').textContent='Envoi de la demande…';
+ try{
+  const r=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues',{method:'POST',headers:{'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'},body:JSON.stringify({title:'[dossier] '+nom,body:demandeTxt()+'\n\n```json\n'+JSON.stringify(corps,null,1)+'\n```'})});
+  if(r.status===401||r.status===403){$('ghcfg').hidden=false;$('msg').textContent='Clé GitHub refusée : vérifie-la (droits Issues en écriture sur preparation-vols).';return}
+  if(!r.ok)throw new Error(r.status);
+  $('msg').textContent='Demande enregistrée. Claude la traite dans l\'heure (PC allumé, Chrome connecté) ; les boutons passeront au vert.';
+ }catch(e){$('msg').textContent='Envoi impossible ('+e.message+'). Réessaie dans un instant.';return}
  etat();if(!suivi)suivi=setInterval(etat,60000);
 });
+$('ghsave').addEventListener('click',()=>{const v=$('ghkey').value.trim();if(!v)return;localStorage.setItem(GK,v);$('ghkey').value='';$('ghcfg').hidden=true;$('msg').textContent='Clé enregistrée dans ce navigateur. Clique sur Valider.'});
 const pret=()=>$('dep').value.length===4&&$('arr').value.length===4&&$('etdd').value&&$('etdh').value&&$('immat').value.length>=3&&$('fl').value;
 ['dep','arr','etdd','etdh','immat','fl'].forEach(k=>$(k).addEventListener('change',()=>{if(pret())etat();else{$('dosb').className='rouge';$('accb').className='rouge'}}));
 setTimeout(()=>{if(pret())etat()},0);
