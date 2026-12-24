@@ -164,9 +164,10 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
  <button type="button" id="reset" title="Efface la saisie et annule la demande en cours">Reset</button>
 </div>
 <div id="msg" role="status"></div>
+<div id="claude" class="sia" aria-live="polite" hidden></div>
 <div id="ghcfg" class="sia" hidden>
  <div><b>Clé GitHub</b> (une seule fois, gardée dans ce navigateur uniquement)</div>
- <div class="note">Sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › Fine-grained token</a> : dépôt <b>preparation-vols</b> seulement, permission <b>Issues : Read and write</b>, puis colle la clé ici.</div>
+ <div class="note">Sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › Fine-grained token</a> : dépôt <b>preparation-vols</b> seulement, permissions <b>Issues</b> et <b>Pull requests</b> : Read and write, puis colle la clé ici.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="ghkey" autocomplete="off" spellcheck="false" style="max-width:420px" placeholder="github_pat_…"><button type="button" id="ghsave">Enregistrer</button></div>
 </div>
 </form>
@@ -683,11 +684,12 @@ $('valider').addEventListener('click',async()=>{
  $('msg').textContent='Envoi de la demande…';
  try{
   const deja=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues?state=open&creator=guillaumeALT&per_page=100',{headers:{'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'}}).then(x=>x.ok?x.json():[]).catch(()=>[]);
-  if(deja.some(i=>i.title==='[dossier] '+nom)){$('msg').textContent='Demande déjà envoyée pour ce vol : Claude la traite, inutile de revalider.';etat();if(!suivi)suivi=setInterval(etat,60000);return}
+  if(deja.some(i=>i.title==='[dossier] '+nom)){try{await reveil('[dossier] '+nom)}catch(x){}$('msg').textContent='Demande déjà envoyée pour ce vol : Claude la traite, inutile de revalider.';etat();if(!suivi)suivi=setInterval(etat,60000);return}
   const r=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues',{method:'POST',headers:{'Authorization':'Bearer '+cle,'Accept':'application/vnd.github+json'},body:JSON.stringify({title:'[dossier] '+nom,body:demandeTxt()+'\n\n```json\n'+JSON.stringify(corps,null,1)+'\n```'})});
   if(r.status===401||r.status===403){$('ghcfg').hidden=false;$('msg').textContent='Clé GitHub refusée : vérifie-la (droits Issues en écriture sur preparation-vols).';return}
   if(!r.ok)throw new Error(r.status);
-  $('msg').textContent='Demande enregistrée. Claude la traite dans l\'heure (PC allumé, Chrome connecté) ; les boutons passeront au vert.';
+  let vite=true;try{await reveil('[dossier] '+nom)}catch(x){vite=false}
+  $('msg').textContent=vite?'Demande enregistrée : Claude s\'y met tout de suite. Les boutons passeront au vert.':'Demande enregistrée. Claude la traite dans l\'heure (PC allumé, Chrome connecté) ; les boutons passeront au vert.';
  }catch(e){$('msg').textContent='Envoi impossible ('+e.message+'). Réessaie dans un instant.';return}
  etat();if(!suivi)suivi=setInterval(etat,60000);
 });
@@ -714,7 +716,35 @@ $('reset').addEventListener('click',async()=>{
  save();fs={};saveF();$('dosb').className='rouge';$('accb').className='rouge';$('acc').hidden=true;$('f').hidden=false;siaInfo();try{draw()}catch(e){}
  $('msg').textContent='Vol remis à zéro : saisis le suivant.'+info;$('dep').focus();
 });
-$('ghsave').addEventListener('click',()=>{const v=$('ghkey').value.trim();if(!v)return;localStorage.setItem(GK,v);$('ghkey').value='';$('ghcfg').hidden=true;$('msg').textContent='Clé enregistrée dans ce navigateur. Clique sur Valider.'});
+// Boîte de réception : une revue sur la PR 23 réveille Claude en quelques secondes.
+// Il vérifie Chrome, ForeFlight, SOFIA et Aeroweb et répond par un commentaire « [etat] {...} ».
+const BOITE='https://api.github.com/repos/guillaumeALT/preparation-vols/pulls/23/reviews';
+const H=()=>({'Authorization':'Bearer '+localStorage.getItem(GK),'Accept':'application/vnd.github+json'});
+async function reveil(txt){
+ const r=await fetch(BOITE,{method:'POST',headers:H(),body:JSON.stringify({event:'COMMENT',body:txt})});
+ if(r.status===403||r.status===404)throw new Error('cle');if(!r.ok)throw new Error(r.status);return r.json();
+}
+let veille=null;
+function claudeAff(h,cls){const el=$('claude');el.hidden=false;el.innerHTML=h;el.style.borderColor=cls==='ok'?'var(--ok)':cls==='ko'?'var(--err)':''}
+async function claudePret(){
+ if(!localStorage.getItem(GK)){claudeAff('Claude : enregistre ta clé GitHub pour qu\'il se prépare dès l\'ouverture.');return}
+ const t0=new Date();claudeAff('Claude : réveil et vérification de Chrome, ForeFlight, SOFIA et Aeroweb…');
+ try{await reveil('[signal] ouverture '+t0.toISOString())}
+ catch(e){claudeAff(e.message==='cle'?'Claude n\'a pas pu être réveillé : ajoute la permission <b>Pull requests : Read and write</b> à ta clé GitHub (sur GitHub › Settings › Fine-grained tokens). En attendant, il passe chaque heure.':'Claude n\'a pas pu être réveillé ('+esc(e.message)+'). Il passe quand même chaque heure.','ko');return}
+ let n=0;clearInterval(veille);
+ veille=setInterval(async()=>{
+  if(++n>30){clearInterval(veille);claudeAff('Claude ne répond pas (PC éteint ou session en pause ?). Il repassera dans l\'heure.','ko');return}
+  try{const l=await fetch('https://api.github.com/repos/guillaumeALT/preparation-vols/issues/23/comments?per_page=100&since='+new Date(t0-60e3).toISOString(),{headers:H(),cache:'no-store'}).then(x=>x.ok?x.json():[]);
+   const c=l.filter(c=>c.user.login==='guillaumeALT'&&c.body.startsWith('[etat] ')&&new Date(c.created_at)>=new Date(t0-5e3)).pop();if(!c)return;
+   const e=JSON.parse(c.body.slice(7).split('\n')[0]);clearInterval(veille);
+   const s=[['Chrome',e.chrome],['ForeFlight',e.foreflight],['SOFIA',e.sofia],['Aeroweb',e.aeroweb]];
+   const h=new Date(c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+   claudeAff((e.pret?'<b style="color:var(--ok)">Claude est prêt</b>':'<b style="color:var(--err)">Claude n\'est pas prêt</b>')+' (vérifié à '+h+') : '+s.map(([k,v])=>k+' '+(v?'✓':'✗')).join(' · ')+(e.msg?'<div class="note">'+esc(e.msg)+'</div>':''),e.pret?'ok':'ko');
+  }catch(x){}
+ },6000);
+}
+setTimeout(claudePret,500);
+$('ghsave').addEventListener('click',()=>{const v=$('ghkey').value.trim();if(!v)return;localStorage.setItem(GK,v);$('ghkey').value='';$('ghcfg').hidden=true;claudePret();$('msg').textContent='Clé enregistrée dans ce navigateur. Clique sur Valider.'});
 const pret=()=>$('dep').value.length===4&&$('arr').value.length===4&&$('etdd').value&&$('etdh').value&&$('immat').value.length>=3&&$('fl').value;
 ['dep','arr','etdd','etdh','immat','fl'].forEach(k=>$(k).addEventListener('change',()=>{if(pret())etat();else{$('dosb').className='rouge';$('accb').className='rouge'}}));
 setTimeout(()=>{if(pret())etat()},0);
