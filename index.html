@@ -664,6 +664,7 @@ async function etat(){
  const n=nomVol();if(!n)return;
  let e={};try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+n+'.json',{cache:'no-cache'});if(r.ok)e=await r.json()}catch(x){}
  $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
+ if(e.etape&&!(e.dossier&&e.accessibilite))$('msg').textContent='Claude travaille sur le dossier : '+e.etape;
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
 }
 // Valider : dépose la demande comme ticket GitHub (« [dossier] … »). Claude vérifie les tickets
