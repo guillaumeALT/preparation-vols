@@ -52,6 +52,7 @@ background-image:linear-gradient(#14181d 1px,transparent 1px),linear-gradient(90
 .hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
 .act{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 10px}
 button{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:10px;border:2px solid var(--blue);cursor:pointer;background:transparent;color:var(--blue)}
+button.rouge{border-color:var(--err);color:var(--err)}button.vert{border-color:var(--ok);background:var(--ok);color:#000}
 button.main{background:var(--mag);border-color:var(--mag);color:#000}
 #msg{min-height:24px;color:var(--err);font-size:14px}
 #out{display:none;margin-top:8px}
@@ -156,8 +157,9 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
 <p class="hint">Codes OACI sur 4 lettres. Départ, arrivée, immatriculation, niveau de croisière (FL110, ou 5500 FT en altitude) et ETD sont obligatoires ; les dégagements peuvent rester vides. Avec le temps de vol, la fiche calcule l'ETA et la fenêtre du TAF d'arrivée. Votre saisie reste mémorisée dans ce navigateur.</p>
 
 <div class="act">
- <button type="submit" class="main">Dossier de vol</button>
- <button type="button" id="accb">Accessibilité</button>
+ <button type="button" id="valider" class="main">Valider</button>
+ <button type="submit" id="dosb" class="rouge">Dossier de vol</button>
+ <button type="button" id="accb" class="rouge">Accessibilité</button>
 </div>
 <div id="msg" role="status"></div>
 </form>
@@ -649,6 +651,29 @@ function collect(){
  const text=['DOSSIER DE PRÉPARATION DU VOL',...rows.map(r=>r[0]+' : '+r[1]),'',todo].join('\n');
  return {rows,text,todo,etd,name:'Fiche_vol_'+$('dep').value+'-'+$('arr').value+'_'+y+'-'+m+'-'+d+'_'+hh+mm+'Z.pdf'};
 }
+// Valider : prépare la demande pour Claude (copiée), ouvre le projet, puis surveille l'état du dossier.
+// Claude dépose dossiers/<nom>.json ({"dossier":true,"accessibilite":true}) quand il a fini.
+const PROJET='https://claude.ai/code/project/chan_01M74QGNBuoxjjJisbtVQKUc';
+let suivi=null;
+function nomVol(){const c=collect();return c?c.name.replace('Fiche_vol','Dossier_vol').replace('.pdf',''):null}
+async function etat(){
+ const n=nomVol();if(!n)return;
+ let e={};try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+n+'.json',{cache:'no-cache'});if(r.ok)e=await r.json()}catch(x){}
+ $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
+ if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
+}
+$('valider').addEventListener('click',async()=>{
+ const c=collect();if(!c)return;
+ const v=k=>$(k).value||'aucun';
+ const txt='Prépare le dossier de vol '+$('dep').value+' → '+$('arr').value+', ETD '+$('etdd').value+' '+$('etdh').value+' UTC'+($('eet').value?' (temps de vol '+$('eet').value+')':'')+', '+regle()+', '+$('immat').value+', '+$('fl').value+', catégorie '+$('cat').value+', '+$('exp').value+'. Dégagement au départ : '+v('altdep')+'. Dégagements à l\'arrivée : '+v('alt1')+', '+v('alt2')+'. NOTAM SOFIA, cartes fronts/TEMSI/WINTEM Aeroweb, vol ForeFlight, puis dépose le dossier ('+nomVol()+').';
+ try{await navigator.clipboard.writeText(txt);$('msg').textContent='Demande copiée : colle-la dans le projet Claude qui vient de s\'ouvrir. Les boutons passeront au vert quand Claude aura fini.'}
+ catch(e){$('msg').textContent='Copie impossible : envoie ceci à Claude dans le projet : '+txt}
+ window.open(PROJET,'_blank','noopener');
+ etat();if(!suivi)suivi=setInterval(etat,60000);
+});
+const pret=()=>$('dep').value.length===4&&$('arr').value.length===4&&$('etdd').value&&$('etdh').value&&$('immat').value.length>=3&&$('fl').value;
+['dep','arr','etdd','etdh','immat','fl'].forEach(k=>$(k).addEventListener('change',()=>{if(pret())etat();else{$('dosb').className='rouge';$('accb').className='rouge'}}));
+setTimeout(()=>{if(pret())etat()},0);
 // Le bouton ne télécharge que le dossier complet (NOTAM SOFIA et cartes Aeroweb ajoutés par Claude),
 // déposé dans le dossier « dossiers » du dépôt. Jamais de dossier incomplet.
 $('f').addEventListener('submit',async e=>{
