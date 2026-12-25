@@ -661,12 +661,14 @@ function collect(){
 }
 // Valider : prépare la demande pour Claude (copiée), ouvre le projet, puis surveille l'état du dossier.
 // Claude dépose dossiers/<nom>.json ({"dossier":true,"accessibilite":true}) quand il a fini.
-let suivi=null;
+let suivi=null,enCharge=false;
 function nomVol(){const c=collect();return c?c.name.replace('Fiche_vol','Dossier_vol').replace('.pdf',''):null}
 async function etat(){
  const n=nomVol();if(!n)return;
  let e={};try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+n+'.json',{cache:'no-cache'});if(r.ok)e=await r.json()}catch(x){}
  $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
+ // Claude a pris la demande en charge (ou l'a finie) : l'alerte de réveil n'a plus lieu d'être.
+ if(e.etape&&e.etape!=='abandonné'){enCharge=true;clearInterval(veille);$('claude').hidden=true}else enCharge=false;
  if(e.etape==='abandonné')$('msg').textContent='Demande abandonnée (Reset). Clique sur Valider pour la relancer.';
  else if(e.etape&&!(e.dossier&&e.accessibilite))$('msg').textContent='Claude travaille sur le dossier : '+e.etape;
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
@@ -725,7 +727,7 @@ async function reveil(txt){
  if(r.status===403||r.status===404)throw new Error('cle');if(!r.ok)throw new Error(r.status);return r.json();
 }
 let veille=null;
-function claudeAff(h,cls){const el=$('claude');el.hidden=false;el.innerHTML=h;el.style.borderColor=cls==='ok'?'var(--ok)':cls==='ko'?'var(--err)':''}
+function claudeAff(h,cls){if(enCharge)return;const el=$('claude');el.hidden=false;el.innerHTML=h;el.style.borderColor=cls==='ok'?'var(--ok)':cls==='ko'?'var(--err)':''}
 async function claudePret(){
  if(!localStorage.getItem(GK)){claudeAff('Claude : enregistre ta clé GitHub pour qu\'il se prépare dès l\'ouverture.');return}
  const t0=new Date();claudeAff('Claude : réveil et vérification de Chrome, ForeFlight, SOFIA et Aeroweb…');
