@@ -4,8 +4,10 @@ name: Minimas SIA
 # travail que si un nouveau cycle est publié. Lancement manuel possible.
 # Les terrains sont répartis en 12 lots traités en parallèle, puis fusionnés.
 on:
-  schedule:
-    - cron: "0 6 * * 4"
+  # schedule:
+    # Planification coupée le 01/01/2027 : l'ancienne lecture OCR décalait les colonnes
+    # (cases fusionnées). Ne relancer qu'avec la nouvelle lecture contrôlée.
+    # - cron: "0 6 * * 4"
   workflow_dispatch:
     inputs:
       terrains:
