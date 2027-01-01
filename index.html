@@ -860,8 +860,9 @@ function tafExtrait(code,t1,t2){
  // fin de validité des conditions de base et des FM : jusqu'au FM suivant
  const fms=seg.filter(g=>g.type==='BASE'||g.type==='FM');fms.forEach((g,k)=>{if(fms[k+1])g.a=fms[k+1].de});
  const inter=g=>g.de!=null&&g.de<=t2&&g.a>=t1;
- const lastBec=seg.filter(g=>g.type==='BECMG'&&g.a<t1&&!seg.some(f=>f.type==='FM'&&f.de>g.a&&f.de<=t1)).pop();
- const keep=seg.filter(g=>inter(g)||g===lastBec);
+ // tous les BECMG terminés avant la fenêtre restent en vigueur (chacun ne change que ce qu'il cite), sauf si un FM les remplace
+ const becs=seg.filter(g=>g.type==='BECMG'&&g.a<t1&&!seg.some(f=>f.type==='FM'&&f.de>g.a&&f.de<=t1));
+ const keep=seg.filter(g=>inter(g)||becs.includes(g));
  return {head:head.join(' '),lignes:keep.map(g=>g.txt.join(' ')),segs:seg.map(g=>({txt:g.txt.join(' '),in:keep.includes(g)}))};
 }
 function tafFen(code,t1,t2){
