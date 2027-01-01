@@ -998,7 +998,7 @@ function minima(b){
  if(!m||m.h==null||m.v==null)return {v:null,h:null,lab:['Visi / RVR','Plafond'],src:'Pas de minimas cat. '+cat+' pour cette procédure.'};
  if(!b.maj)return {v:m.v,h:m.h,lab:['Visi / RVR','Plafond'],src:'Approche '+typeApp(m.h,p.t)+', publiés cat. '+cat,p};
  const r=majore(m,p.t,nco);
- return {v:r.v,h:r.h,lab:['Visi / RVR majoré','Plafond majoré'],src:'Approche '+typeApp(m.h,p.t)+' (H '+m.h+' ft'+(p.t==='A'||p.t==='B'?(m.h<250?' < 250':' ≥ 250'):'')+'), publiés '+m.h+' ft / '+m.v+' m, majorés '+(p.t==='C'||p.t==='V'||m.h>=250?'+400 ft / +1500 m':'+200 ft / +800 m')+(r.floor?', plancher NCO '+r.floor+' m':''),p};
+ return {v:r.v,h:r.h,pub:{v:m.v,h:m.h},lab:['Visi / RVR majoré','Plafond majoré'],src:'Approche '+typeApp(m.h,p.t)+' (H '+m.h+' ft'+(p.t==='A'||p.t==='B'?(m.h<250?' < 250':' ≥ 250'):'')+'), publiés '+m.h+' ft / '+m.v+' m, majorés '+(p.t==='C'||p.t==='V'||m.h>=250?'+400 ft / +1500 m':'+200 ft / +800 m')+(r.floor?', plancher NCO '+r.floor+' m':''),p};
 }
 function status(b){
  const s=fs[b.k]||{};if(s.notaf)return 'ko';
@@ -1024,7 +1024,7 @@ function renderAcc(){
    '<label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
   }else{
    mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+' ('+TYP[p.t]+(p.sia?', SIA':'')+(p.doute?', à vérifier':'')+')</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
-   '<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div><div class="note">'+esc(M.src||'Minimas approche')+(M.p&&M.p.sia?' · <a href="'+esc(M.p.carte)+'" target="_blank" rel="noopener">carte SIA</a>':'')+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
+   (M.pub?'<div class="kv"><span>Visi / RVR publié</span><b>'+fmt(M.pub.v,'m')+'</b></div><div class="kv"><span>Plafond publié (DH/MDH)</span><b>'+fmt(M.pub.h,'ft')+'</b></div>':'')+'<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div>'+(M.pub?'<div class="note">Couleur du cadre MTO : comparaison aux minimas majorés</div>':'')+'<div class="note">'+esc(M.src||'Minimas approche')+(M.p&&M.p.sia?' · <a href="'+esc(M.p.carte)+'" target="_blank" rel="noopener">carte SIA</a>':'')+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
   }
   const t=T&&b.time(T);
   const st=status(b);
@@ -1089,16 +1089,17 @@ $('accpdf').addEventListener('click',()=>{
    const proc=b.kind==='app'&&M.p?M.p.n:'';
    if(proc){doc.setFont('helvetica','normal');doc.text('Procédure : '+proc,c.x,y+8.5)}
    const by=y+(proc?11:7);
-   doc.setDrawColor(150,170,190);doc.setLineWidth(.3);doc.rect(c.x,by,58,15);
+   const hh=M.pub?24:15;doc.setDrawColor(150,170,190);doc.setLineWidth(.3);doc.rect(c.x,by,58,hh);
    doc.setFont('helvetica','normal');doc.setFontSize(8.5);
    doc.text((b.kind==='to'?'Minimas décollage':'Minimas approche'),c.x+2,by+4);
-   doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+8.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+13);
+   if(M.pub){doc.text('Publiés : '+fmt(M.pub.v,'m')+' / '+fmt(M.pub.h,'ft'),c.x+2,by+8.5);doc.setFont('helvetica','bold');doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+13.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+18.5);doc.setFont('helvetica','normal')}
+   else{doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+8.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+13)}
    doc.setFontSize(12);doc.text('≤'.replace('≤','<='),c.x+60,by+9);
    if(st==='ok'){doc.setDrawColor(11,122,75);doc.setLineWidth(1.2)}else if(st==='ko'){doc.setDrawColor(192,38,29);doc.setLineWidth(1.2)}
    doc.rect(c.x+70,by,40,15);doc.setLineWidth(.3);doc.setFontSize(8.5);
    if(s.notaf){doc.text('Pas de TAF',c.x+72,by+6)}else{doc.text('Visi / RVR : '+(s.mv?s.mv+' m':'—'),c.x+72,by+6);doc.text('Plafond : '+(s.mp?s.mp+(/^\d/.test(s.mp)?' ft':''):'—'),c.x+72,by+11.5)}
    doc.setFontSize(7.5);const wl=doc.splitTextToSize(b.when+(t?(b.point?' : '+hz(t):' : '+win(t).replace('–','-')):''),24);doc.text(wl,c.x+112,by+5);
-   y=by+20;
+   y=by+hh+5;
   });
  });
  const y=152;doc.setFontSize(7.5);doc.setTextColor(77,106,133);
