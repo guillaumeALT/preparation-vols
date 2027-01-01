@@ -666,10 +666,15 @@ function collect(){
 // Valider : prépare la demande pour Claude (copiée), ouvre le projet, puis surveille l'état du dossier.
 // Claude dépose dossiers/<nom>.json ({"dossier":true,"accessibilite":true}) quand il a fini.
 let suivi=null,enCharge=false;
+// ETA relevée par Claude dans ForeFlight (dossiers/<nom>.json : eta, immat, fl). Elle ne sert que si l'ETD
+// (dans le nom du vol), l'avion et le niveau sont encore ceux de la demande : sinon on revient au temps de vol saisi.
+let FF=null;const ffk=()=>nomVol()+'|'+$('immat').value.trim().toUpperCase().replace(/-/g,'')+'|'+$('fl').value.trim().toUpperCase().replace(/^FL/,'');
 function nomVol(){const c=collect();return c?c.name.replace('Fiche_vol','Dossier_vol').replace('.pdf',''):null}
 async function etat(){
  const n=nomVol();if(!n)return;
  let e={};try{const r=await fetch('https://raw.githubusercontent.com/guillaumeALT/preparation-vols/main/dossiers/'+n+'.json',{cache:'no-cache'});if(r.ok)e=await r.json()}catch(x){}
+ const f0=FF&&+FF.eta;FF=null;if(e.eta&&e.etape!=='abandonné'){const d=new Date(e.eta);if(!isNaN(d))FF={eta:d,k:n+'|'+String(e.immat||'').toUpperCase().replace(/-/g,'')+'|'+String(e.fl||'').toUpperCase().replace(/^FL/,'')}}
+ if((FF&&+FF.eta)!==f0&&!$('acc').hidden)renderAcc();
  $('dosb').className=e.dossier?'vert':'rouge';$('accb').className=e.accessibilite?'vert':'rouge';
  // Claude a pris la demande en charge (ou l'a finie) : l'alerte de réveil n'a plus lieu d'être.
  if(e.etape&&e.etape!=='abandonné'){enCharge=true;clearInterval(veille);$('claude').hidden=true}else enCharge=false;
@@ -871,7 +876,7 @@ function tafFen(code,t1,t2){
 }
 function wxBox(code,b,t){
  if(!meteo||!code||code.length!==4||!b)return '';
- if(!t)return '<div class="wx"><span>TAF : renseignez le temps de vol pour cibler ETA ± 1 h</span></div>';
+ if(!t)return '<div class="wx"><span>TAF : ETA ForeFlight pas encore connue (ou renseignez le temps de vol)</span></div>';
  const x=tafExtrait(code,+t-3600e3,+t+3600e3);
  if(!x)return '<div class="wx ko"><span>TAF '+esc(code)+' : aucun TAF publié</span>\n<b style="color:var(--err)">Pas de TAF : terrain non utilisable en l\'état</b></div>';
  // cadre vert si les minimas sont respectés sur toute la fenêtre, rouge sinon ; orange si minimas lus douteux
@@ -884,7 +889,7 @@ function wxBox(code,b,t){
 }
 function autoMeteo(b,T){
  if(!meteo||!T||!T.etd)return;const code=b.code();if(code.length!==4)return;const t=b.time(T);
- if(!t){const s=fs[b.k]=fs[b.k]||{};if(!s.manuel){s.auto=true;s.msrc='Renseignez le temps de vol pour calculer l\'ETA'}return}
+ if(!t){const s=fs[b.k]=fs[b.k]||{};if(!s.manuel){s.auto=true;s.msrc='ETA ForeFlight pas encore connue (ou renseignez le temps de vol)'}return}
  const s=fs[b.k]=fs[b.k]||{};
  // une saisie à la main n'est gardée que pour le même terrain et la même heure
  const cle=code+'@'+(+t);if(s.cle!==cle){s.cle=cle;s.manuel=false}
@@ -954,8 +959,10 @@ const win=(t)=>t?hz(new Date(t-3600e3))+' – '+hz(new Date(+t+3600e3)):'';
 function times(){
  const d=$('etdd').value,h=$('etdh').value;if(!d||!h)return {};
  const [y,m,dd]=d.split('-'),[hh,mm]=h.split(':');const etd=new Date(Date.UTC(+y,+m-1,+dd,+hh,+mm));
- const ee=$('eet').value.trim();let eta=null;if(/^\d{1,2}:\d{2}$/.test(ee)){const [a,b]=ee.split(':');eta=new Date(+etd+(a*60+ +b)*60e3)}
- return {etd,adep:new Date(+etd+30*60e3),eta,aarr:eta&&new Date(+eta+45*60e3)};
+ const ee=$('eet').value.trim();let eta=null,ff=false;
+ if(FF&&FF.k===ffk()&&+FF.eta>+etd){eta=FF.eta;ff=true}
+ else if(/^\d{1,2}:\d{2}$/.test(ee)){const [a,b]=ee.split(':');eta=new Date(+etd+(a*60+ +b)*60e3)}
+ return {etd,adep:new Date(+etd+30*60e3),eta,ff,aarr:eta&&new Date(+eta+45*60e3)};
 }
 function majore(m,t,nco){
  // majoration selon le type d'approche : type B si DH/MDH < 250 ft, type A sinon ; circling et VPT à part
@@ -993,7 +1000,7 @@ function status(b){
 const fmt=(x,u)=>x==null?'—':x===Infinity?'NSC':x+' '+u;
 function renderAcc(){
  const T=times();
- $('accinfo').textContent=$('dep').value+' → '+$('arr').value+' · catégorie '+$('cat').value+' · '+$('exp').value+(T.etd?' · ETD '+hz(T.etd):'')+(T.eta?' · ETA '+hz(T.eta):' · renseignez le temps de vol pour calculer l\'ETA');
+ $('accinfo').textContent=$('dep').value+' → '+$('arr').value+' · catégorie '+$('cat').value+' · '+$('exp').value+(T.etd?' · ETD '+hz(T.etd):'')+(T.eta?' · ETA '+hz(T.eta)+(T.ff?' (ForeFlight)':''):' · ETA ForeFlight pas encore connue : elle s\'affichera dès que Claude aura préparé le vol (ou renseignez le temps de vol)');
  ['fdep','farr'].forEach(id=>$(id).innerHTML='');
  BL.forEach(b=>{
   autoMeteo(b,T);const code=b.code();const s=fs[b.k]=fs[b.k]||{};
@@ -1023,7 +1030,7 @@ $('acc').addEventListener('input',accUpd);$('acc').addEventListener('change',acc
 $('accb').addEventListener('click',()=>{
  const err=[];if($('dep').value.length!==4)err.push('départ');if($('arr').value.length!==4)err.push('arrivée');
  if(err.length){$('msg').textContent='Saisissez d\'abord le '+err.join(' et l\'')+' (code OACI).';return}
- $('msg').textContent='';$('f').hidden=true;$('acc').hidden=false;$('pmad').value=$('arr').value;renderAcc();renderPm();scrollTo(0,0);
+ $('msg').textContent='';$('f').hidden=true;$('acc').hidden=false;$('pmad').value=$('arr').value;renderAcc();etat();renderPm();scrollTo(0,0);
 });
 $('back').addEventListener('click',()=>{$('acc').hidden=true;$('f').hidden=false;scrollTo(0,0)});
 
