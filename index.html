@@ -980,9 +980,18 @@ const BL=[
  {k:'a1',side:'farr',t:'APP prévue A/D de dgmt 1',code:()=>$('alt1').value,kind:'app',maj:true,when:'MTO à ETA + 45 min ± 1 h',time:T=>T.aarr},
  {k:'a2',side:'farr',t:'APP prévue A/D de dgmt 2',code:()=>$('alt2').value,kind:'app',maj:true,when:'MTO à ETA + 45 min ± 1 h',time:T=>T.aarr},
 ];
+// RVR mini de décollage publiées par le SIA (tableau « MINIMUM TKOF (RVR : m) » des cartes d'aérodrome ADC),
+// lues sur l'eAIP France du 24/12/2026. null = aucune valeur publiée pour la catégorie : saisie à la main.
+const TKOF={
+ LFML:{src:'SIA, AD 2 LFML ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'13L':{A:150,B:150,C:150,D:200},'31R':{A:150,B:150,C:150,D:200},'13R':{A:1200,B:1200,C:1200,D:1200},'31L':{A:1200,B:1200,C:1200,D:1200}}},
+ LFMA:{src:'SIA, AD 2 LFMA ADC 01 du 01 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'14':{A:800,B:800,C:null,D:null},'32':{A:800,B:800,C:null,D:null}}},
+ LFLC:{src:'SIA, AD 2 LFLC ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026) ; RWY 26 : LVTO autorisé sous 150/200 m',rwy:{'08':{A:150,B:150,C:150,D:200},'26':{A:150,B:150,C:150,D:200}}},
+ LFLL:{src:'SIA, AD 2 LFLL ADC 01 du 19 MAR 2026 (eAIP 24 DEC 2026) ; RWY 35L/35R : LVTO autorisé sous 125 m',rwy:{'17R':{A:550,B:550,C:550,D:550},'35L':{A:125,B:125,C:125,D:125},'17L':{A:550,B:550,C:550,D:550},'35R':{A:125,B:125,C:125,D:125}}}
+};
+function tkof(b){const s=fs[b.k]||{};const a=TKOF[b.code()];if(!a||!s.torwy||s.toad!==b.code()||!a.rwy[s.torwy])return null;const v=a.rwy[s.torwy][$('cat').value];return {v:v==null?null:v,src:a.src,rwy:s.torwy}}
 function minima(b){
  const s=fs[b.k]||{};const cat=$('cat').value,nco=$('exp').value==='NCO';
- if(b.kind==='to')return {v:num(s.tov),h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:''};
+ if(b.kind==='to'){const tk=tkof(b);if(tk&&tk.v!=null)return {v:tk.v,h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:'RWY '+tk.rwy+', cat. '+cat+' : '+tk.src};return {v:num(s.tov),h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:''}}
  const list=procList(b.code());const p=list[s.proc];
  if(!p)return {v:null,h:null,lab:[b.maj?'Visi / RVR majoré':'Visi / RVR',b.maj?'Plafond majoré':'Plafond'],src:''};
  const m=p.m[cat];
@@ -1008,7 +1017,11 @@ function renderAcc(){
   const M=minima(b);const list=procList(code);
   let mn;
   if(b.kind==='to'){
-   mn='<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="tov" value="'+esc(s.tov||'')+'"></label><label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
+   const ad=TKOF[code],tk=tkof(b),fix=tk&&tk.v!=null;
+   mn=(ad?'<label>Piste de décollage<select data-k="'+b.k+'" data-f="torwy"><option value="">Saisie manuelle</option>'+Object.keys(ad.rwy).map(r=>'<option'+(s.torwy===r&&s.toad===code?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'')+
+   '<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="tov" value="'+esc(fix?String(tk.v):(s.tov||''))+'"'+(fix?' readonly':'')+'></label>'+
+   (fix?'<div class="win">RVR mini publiée : RWY '+esc(tk.rwy)+', cat. '+esc($('cat').value)+' ('+esc(tk.src)+')</div>':tk?'<div class="win">Pas de RVR mini publiée en cat. '+esc($('cat').value)+' pour la RWY '+esc(tk.rwy)+' : à saisir</div>':ad?'':'<div class="win">RVR mini de décollage de ce terrain pas encore relevée sur sa carte SIA : à saisir</div>')+
+   '<label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
   }else{
    mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+' ('+TYP[p.t]+(p.sia?', SIA':'')+(p.doute?', à vérifier':'')+')</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
    '<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div><div class="note">'+esc(M.src||'Minimas approche')+(M.p&&M.p.sia?' · <a href="'+esc(M.p.carte)+'" target="_blank" rel="noopener">carte SIA</a>':'')+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
@@ -1024,8 +1037,8 @@ function renderAcc(){
  });
  saveF();
 }
-const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='mv'||f==='mp'||f==='notaf'){fs[k].auto=false;fs[k].manuel=true}saveF();
- if(f==='proc'||f==='notaf')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b);const w=$('wx-'+k);if(w){const T=times();w.outerHTML=wxBox(b.code(),b,T&&T.etd&&b.time(T))}}};
+const accUpd=e=>{const el=e.target,k=el.dataset.k,f=el.dataset.f;if(!k)return;const disc=el.type==='checkbox'||el.tagName==='SELECT';if((e.type==='change')!==disc)return;fs[k]=fs[k]||{};fs[k][f]=el.type==='checkbox'?el.checked:el.value;if(f==='torwy'){const b=BL.find(x=>x.k===k);fs[k].toad=b?b.code():''}if(f==='mv'||f==='mp'||f==='notaf'){fs[k].auto=false;fs[k].manuel=true}saveF();
+ if(f==='proc'||f==='notaf'||f==='torwy')renderAcc();else{const b=BL.find(x=>x.k===k);const m=$('mt-'+k);if(m)m.className='mt '+status(b);const w=$('wx-'+k);if(w){const T=times();w.outerHTML=wxBox(b.code(),b,T&&T.etd&&b.time(T))}}};
 $('acc').addEventListener('input',accUpd);$('acc').addEventListener('change',accUpd);
 $('accb').addEventListener('click',()=>{
  const err=[];if($('dep').value.length!==4)err.push('départ');if($('arr').value.length!==4)err.push('arrivée');
