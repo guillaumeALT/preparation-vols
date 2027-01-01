@@ -167,7 +167,7 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
  <button type="button" id="reset" title="Efface la saisie et annule la demande en cours">Reset</button>
 </div>
 <div id="msg" role="status"></div>
-<div id="cnx" class="cnx" role="alert" hidden></div>
+<div id="cnx" class="cnx" role="alert" hidden></div><div id="alr" class="cnx" role="alert" hidden></div>
 <div id="claude" class="sia" aria-live="polite" hidden></div>
 <div id="ghcfg" class="sia" hidden>
  <div><b>Clé GitHub</b> (une seule fois, gardée dans ce navigateur uniquement)</div>
@@ -683,6 +683,9 @@ async function etat(){
    $('cnxok').addEventListener('click',async()=>{const b=$('cnxok');b.disabled=true;b.textContent='Claude est prévenu…';try{await reveil('[connecte] '+n)}catch(x){b.disabled=false;b.textContent='Je suis connecté';$('msg').textContent='Impossible de prévenir Claude : réessaie, ou dis-le-lui dans le projet.'}})}
   if(!suivi)suivi=setInterval(etat,60000);
  }else{cb.hidden=true;cb.dataset.k=''}
+ // Alertes du dossier (TAF trop tôt ou absent, carte manquante, vent fort…) : le dossier sort quand même.
+ const al=Array.isArray(e.alertes)?e.alertes.filter(Boolean):[];const ab=$('alr');
+ if(al.length&&e.etape!=='abandonné'){ab.hidden=false;ab.innerHTML='<div><b>Alertes du dossier :</b></div><ul style="margin:0;padding-left:18px">'+al.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}else{ab.hidden=true;ab.innerHTML=''}
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
 }
 // Valider : dépose la demande comme ticket GitHub (« [dossier] … »). Claude vérifie les tickets
