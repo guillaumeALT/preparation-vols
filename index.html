@@ -95,6 +95,9 @@ h4{margin:18px 0 4px}
 .wx.ok{border:2px solid var(--ok)}.wx.ko{border:2px solid var(--err)}.wx.warn{border:2px solid var(--amber)}
 .wx b{font-family:inherit}
 .wx mark{background:#5c4f00;color:#fff3b0;border-radius:3px;padding:0 3px}
+.cnx{margin:12px 2px 0;padding:12px 14px;border:2px solid var(--err);border-radius:8px;font-size:15px;display:grid;gap:8px}
+.cnx b{color:var(--err)}
+.cnx button{justify-self:start}
 .sia{margin:12px 2px 0;font-size:14px;display:grid;gap:4px}
 .sia b{font-family:"B612 Mono",monospace;color:var(--mag)}
 .warn{color:var(--amber);font-weight:700}
@@ -164,6 +167,7 @@ textarea{width:100%;font:13px/1.4 "B612 Mono",monospace;color:var(--ink);backgro
  <button type="button" id="reset" title="Efface la saisie et annule la demande en cours">Reset</button>
 </div>
 <div id="msg" role="status"></div>
+<div id="cnx" class="cnx" role="alert" hidden></div>
 <div id="claude" class="sia" aria-live="polite" hidden></div>
 <div id="ghcfg" class="sia" hidden>
  <div><b>Clé GitHub</b> (une seule fois, gardée dans ce navigateur uniquement)</div>
@@ -671,6 +675,14 @@ async function etat(){
  if(e.etape&&e.etape!=='abandonné'){enCharge=true;clearInterval(veille);$('claude').hidden=true}else enCharge=false;
  if(e.etape==='abandonné')$('msg').textContent='Demande abandonnée (Reset). Clique sur Valider pour la relancer.';
  else if(e.etape&&!(e.dossier&&e.accessibilite))$('msg').textContent='Claude travaille sur le dossier : '+e.etape;
+ // Claude a besoin que Guillaume se connecte à un site (il ne tape jamais de mot de passe).
+ const cx=Array.isArray(e.connexion)?e.connexion.filter(Boolean):[];const cb=$('cnx');
+ if(cx.length&&!(e.dossier&&e.accessibilite)){
+  cb.hidden=false;
+  if(cb.dataset.k!==cx.join()){cb.dataset.k=cx.join();cb.innerHTML='<div><b>Connexion demandée :</b> '+cx.map(esc).join(' et ')+'. Dans Chrome, ouvre l\'onglet '+(cx.length>1?'de chaque site':'du site')+' dans le groupe Claude et connecte-toi, puis clique ci-dessous.</div><button type="button" id="cnxok">Je suis connecté</button>';
+   $('cnxok').addEventListener('click',async()=>{const b=$('cnxok');b.disabled=true;b.textContent='Claude est prévenu…';try{await reveil('[connecte] '+n)}catch(x){b.disabled=false;b.textContent='Je suis connecté';$('msg').textContent='Impossible de prévenir Claude : réessaie, ou dis-le-lui dans le projet.'}})}
+  if(!suivi)suivi=setInterval(etat,60000);
+ }else{cb.hidden=true;cb.dataset.k=''}
  if(e.dossier&&e.accessibilite&&suivi){clearInterval(suivi);suivi=null;$('msg').textContent='Claude a terminé : dossier et accessibilité prêts.'}
 }
 // Valider : dépose la demande comme ticket GitHub (« [dossier] … »). Claude vérifie les tickets
