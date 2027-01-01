@@ -79,6 +79,8 @@ h4{margin:18px 0 4px}
 .mn select{width:100%;font-size:15px;margin-bottom:6px}
 .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .kv b{font-family:"B612 Mono",monospace}
+.kv.pub{font-size:11.5px;color:var(--mute)}
+.kv.pub b{font-weight:600}
 .mt label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;margin-bottom:4px}
 .mt input[type=text]{width:7em;min-height:38px;padding:4px 8px;font-family:"B612 Mono",monospace}
 .mt .chk{justify-content:flex-start;color:var(--mute)}
@@ -1072,7 +1074,7 @@ function renderAcc(){
    '<label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
   }else{
    mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+(p.averifier?' · saisie à la main':' ('+TYP[p.t]+(p.sia?', SIA recontrôlé':'')+')')+'</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
-   (M.pub?'<div class="kv"><span>Visi / RVR publié</span><b>'+fmt(M.pub.v,'m')+'</b></div><div class="kv"><span>Plafond publié (DH/MDH)</span><b>'+fmt(M.pub.h,'ft')+'</b></div>':'')+'<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div>'+(M.pub?'<div class="note">Couleur du cadre MTO : comparaison aux minimas majorés</div>':'')+'<div class="note">'+esc(M.src||'Minimas approche')+((()=>{const pp=list[s.proc];return pp&&s.proc!==''&&s.proc!=null?'<br>Carte : '+lienCarte(code,pp.carte):''})())+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
+   (M.pub?'<div class="kv pub"><span>Visi / RVR publié</span><b>'+fmt(M.pub.v,'m')+'</b></div><div class="kv pub"><span>Plafond publié (DH/MDH)</span><b>'+fmt(M.pub.h,'ft')+'</b></div>':'')+'<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div>'+(M.pub?'<div class="note">Couleur du cadre MTO : comparaison aux minimas majorés</div>':'')+'<div class="note">'+esc(M.src||'Minimas approche')+((()=>{const pp=list[s.proc];return pp&&s.proc!==''&&s.proc!=null?'<br>Carte : '+lienCarte(code,pp.carte):''})())+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
   }
   const t=T&&b.time(T);
   const st=status(b);
@@ -1140,7 +1142,7 @@ $('accpdf').addEventListener('click',()=>{
    const hh=M.pub?24:15;doc.setDrawColor(150,170,190);doc.setLineWidth(.3);doc.rect(c.x,by,58,hh);
    doc.setFont('helvetica','normal');doc.setFontSize(8.5);
    doc.text((b.kind==='to'?'Minimas décollage':'Minimas approche'),c.x+2,by+4);
-   if(M.pub){doc.text('Publiés : '+fmt(M.pub.v,'m')+' / '+fmt(M.pub.h,'ft'),c.x+2,by+8.5);doc.setFont('helvetica','bold');doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+13.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+18.5);doc.setFont('helvetica','normal')}
+   if(M.pub){doc.setFontSize(7);doc.setTextColor(90,105,120);doc.text('Publiés : '+fmt(M.pub.v,'m')+' / '+fmt(M.pub.h,'ft'),c.x+2,by+8.5);doc.setTextColor(10,37,64);doc.setFontSize(9.5);doc.setFont('helvetica','bold');doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+13.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+18.5);doc.setFont('helvetica','normal');doc.setFontSize(8.5)}
    else{doc.text(M.lab[0].trim()+' : '+fmt(M.v,'m'),c.x+2,by+8.5);doc.text(M.lab[1].trim()+' : '+fmt(M.h,'ft'),c.x+2,by+13)}
    doc.setFontSize(12);doc.text('≤'.replace('≤','<='),c.x+60,by+9);
    if(st==='ok'){doc.setDrawColor(11,122,75);doc.setLineWidth(1.2)}else if(st==='ko'){doc.setDrawColor(192,38,29);doc.setLineWidth(1.2)}
