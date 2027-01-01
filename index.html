@@ -983,12 +983,19 @@ const BL=[
 // RVR mini de décollage publiées par le SIA (tableau « MINIMUM TKOF (RVR : m) » des cartes d'aérodrome ADC),
 // lues sur l'eAIP France du 24/12/2026. null = aucune valeur publiée pour la catégorie : saisie à la main.
 const TKOF={
- LFML:{src:'SIA, AD 2 LFML ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'13L':{A:150,B:150,C:150,D:200},'31R':{A:150,B:150,C:150,D:200},'13R':{A:1200,B:1200,C:1200,D:1200},'31L':{A:1200,B:1200,C:1200,D:1200}}},
- LFMA:{src:'SIA, AD 2 LFMA ADC 01 du 01 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'14':{A:800,B:800,C:null,D:null},'32':{A:800,B:800,C:null,D:null}}},
- LFLC:{src:'SIA, AD 2 LFLC ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026) ; RWY 26 : LVTO autorisé sous 150/200 m',rwy:{'08':{A:150,B:150,C:150,D:200},'26':{A:150,B:150,C:150,D:200}}},
- LFLL:{src:'SIA, AD 2 LFLL ADC 01 du 19 MAR 2026 (eAIP 24 DEC 2026) ; RWY 35L/35R : LVTO autorisé sous 125 m',rwy:{'17R':{A:550,B:550,C:550,D:550},'35L':{A:125,B:125,C:125,D:125},'17L':{A:550,B:550,C:550,D:550},'35R':{A:125,B:125,C:125,D:125}}}
+ LFML:{f:'Cartes/LFML/AD_2_LFML_ADC_01.pdf',src:'SIA, AD 2 LFML ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'13L':{A:150,B:150,C:150,D:200},'31R':{A:150,B:150,C:150,D:200},'13R':{A:1200,B:1200,C:1200,D:1200},'31L':{A:1200,B:1200,C:1200,D:1200}}},
+ LFMA:{f:'Cartes/LFMA/AD_2_LFMA_ADC_01.pdf',src:'SIA, AD 2 LFMA ADC 01 du 01 OCT 2026 (eAIP 24 DEC 2026)',rwy:{'14':{A:800,B:800,C:null,D:null},'32':{A:800,B:800,C:null,D:null}}},
+ LFLC:{f:'Cartes/LFLC/AD_2_LFLC_ADC_01.pdf',src:'SIA, AD 2 LFLC ADC 01 du 29 OCT 2026 (eAIP 24 DEC 2026) ; RWY 26 : LVTO autorisé sous 150/200 m',rwy:{'08':{A:150,B:150,C:150,D:200},'26':{A:150,B:150,C:150,D:200}}},
+ LFLL:{f:'Cartes/LFLL/AD_2_LFLL_ADC_01.pdf',src:'SIA, AD 2 LFLL ADC 01 du 19 MAR 2026 (eAIP 24 DEC 2026) ; RWY 35L/35R : LVTO autorisé sous 125 m',rwy:{'17R':{A:550,B:550,C:550,D:550},'35L':{A:125,B:125,C:125,D:125},'17L':{A:550,B:550,C:550,D:550},'35R':{A:125,B:125,C:125,D:125}}}
 };
-function tkof(b){const s=fs[b.k]||{};const a=TKOF[b.code()];if(!a||!s.torwy||s.toad!==b.code()||!a.rwy[s.torwy])return null;const v=a.rwy[s.torwy][$('cat').value];return {v:v==null?null:v,src:a.src,rwy:s.torwy}}
+// Liens SIA : toujours vers le cycle AIRAC en vigueur (cycles de 28 jours, référence 24 DEC 2026).
+const MOI=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function siaBase(){const ref=Date.UTC(2026,11,24),P=28*864e5;const a=new Date(ref+Math.floor((Date.now()-ref)/P)*P);const dd=pad(a.getUTCDate()),m=a.getUTCMonth(),y=a.getUTCFullYear();return 'https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_'+dd+'_'+MOI[m]+'_'+y+'/FRANCE/AIRAC-'+y+'-'+pad(m+1)+'-'+dd+'/html/eAIP/'}
+const siaUrl=u=>/\/html\/eAIP\//.test(u)?String(u).replace(/^.*?\/html\/eAIP\//,siaBase()):siaBase()+String(u);
+const carteNom=u=>String(u).split('/').pop().replace(/\.pdf$/i,'').replace(/_/g,' ');
+const siaAd=code=>siaBase()+'FR-AD-2.'+code+'-fr-FR.html';
+function lienCarte(code,url){return url?'<a href="'+esc(siaUrl(url))+'" target="_blank" rel="noopener">'+esc(carteNom(url))+'</a>':'<a href="'+esc(siaAd(code))+'" target="_blank" rel="noopener">page SIA de '+esc(code)+'</a> (carte exacte non identifiée)'}
+function tkof(b){const s=fs[b.k]||{};const a=TKOF[b.code()];if(!a||!s.torwy||s.toad!==b.code()||!a.rwy[s.torwy])return null;const v=a.rwy[s.torwy][$('cat').value];return {v:v==null?null:v,src:a.src,rwy:s.torwy,f:a.f}}
 function minima(b){
  const s=fs[b.k]||{};const cat=$('cat').value,nco=$('exp').value==='NCO';
  if(b.kind==='to'){const tk=tkof(b);if(tk&&tk.v!=null)return {v:tk.v,h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:'RWY '+tk.rwy+', cat. '+cat+' : '+tk.src};return {v:num(s.tov),h:num(s.oei),lab:['Visi / RVR',' H mini OEI'],src:''}}
@@ -1020,11 +1027,11 @@ function renderAcc(){
    const ad=TKOF[code],tk=tkof(b),fix=tk&&tk.v!=null;
    mn=(ad?'<label>Piste de décollage<select data-k="'+b.k+'" data-f="torwy"><option value="">Saisie manuelle</option>'+Object.keys(ad.rwy).map(r=>'<option'+(s.torwy===r&&s.toad===code?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'')+
    '<label>Visi / RVR (m)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="tov" value="'+esc(fix?String(tk.v):(s.tov||''))+'"'+(fix?' readonly':'')+'></label>'+
-   (fix?'<div class="win">RVR mini publiée : RWY '+esc(tk.rwy)+', cat. '+esc($('cat').value)+' ('+esc(tk.src)+')</div>':tk?'<div class="win">Pas de RVR mini publiée en cat. '+esc($('cat').value)+' pour la RWY '+esc(tk.rwy)+' : à saisir</div>':ad?'':'<div class="win">RVR mini de décollage de ce terrain pas encore relevée sur sa carte SIA : à saisir</div>')+
+   (tk?'<div class="win">Carte : '+lienCarte(code,tk.f)+'</div>':'')+(fix?'<div class="win">RVR mini publiée : RWY '+esc(tk.rwy)+', cat. '+esc($('cat').value)+' ('+esc(tk.src)+')</div>':tk?'<div class="win">Pas de RVR mini publiée en cat. '+esc($('cat').value)+' pour la RWY '+esc(tk.rwy)+' : à saisir</div>':ad?'':'<div class="win">RVR mini de décollage de ce terrain pas encore relevée sur sa carte SIA : à saisir</div>')+
    '<label>H mini OEI (ft)<input type="text" inputmode="numeric" data-k="'+b.k+'" data-f="oei" value="'+esc(s.oei||'')+'"></label><div class="note">Minimas décollage</div>';
   }else{
    mn='<select data-k="'+b.k+'" data-f="proc" aria-label="Procédure d\'approche '+esc(code)+'">'+(list.length?'<option value="">Choisir la procédure</option>'+list.map((p,i)=>'<option value="'+i+'"'+(String(s.proc)===String(i)?' selected':'')+'>'+esc(p.n)+' ('+TYP[p.t]+(p.sia?', SIA':'')+(p.doute?', à vérifier':'')+')</option>').join(''):'<option value="">Aucune procédure enregistrée</option>')+'</select>'+
-   (M.pub?'<div class="kv"><span>Visi / RVR publié</span><b>'+fmt(M.pub.v,'m')+'</b></div><div class="kv"><span>Plafond publié (DH/MDH)</span><b>'+fmt(M.pub.h,'ft')+'</b></div>':'')+'<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div>'+(M.pub?'<div class="note">Couleur du cadre MTO : comparaison aux minimas majorés</div>':'')+'<div class="note">'+esc(M.src||'Minimas approche')+(M.p&&M.p.sia?' · <a href="'+esc(M.p.carte)+'" target="_blank" rel="noopener">carte SIA</a>':'')+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
+   (M.pub?'<div class="kv"><span>Visi / RVR publié</span><b>'+fmt(M.pub.v,'m')+'</b></div><div class="kv"><span>Plafond publié (DH/MDH)</span><b>'+fmt(M.pub.h,'ft')+'</b></div>':'')+'<div class="kv"><span>'+M.lab[0]+'</span><b>'+fmt(M.v,'m')+'</b></div><div class="kv"><span>'+M.lab[1]+'</span><b>'+fmt(M.h,'ft')+'</b></div>'+(M.pub?'<div class="note">Couleur du cadre MTO : comparaison aux minimas majorés</div>':'')+'<div class="note">'+esc(M.src||'Minimas approche')+((()=>{const pp=list[s.proc];return pp&&s.proc!==''&&s.proc!=null?'<br>Carte : '+lienCarte(code,pp.carte):''})())+(M.p&&M.p.doute&&M.p.doute.includes($('cat').value)?' · <span class="warn">lecture douteuse, à vérifier</span>':'')+'</div>';
   }
   const t=T&&b.time(T);
   const st=status(b);
